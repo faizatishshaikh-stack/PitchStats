@@ -1,0 +1,1181 @@
+"""Global CSS injection enforcing the strict white-and-green editorial design system.
+
+All spacing, alignment, heading, sidebar, table, and card rules live here so
+every page inherits identical rhythm without page-specific CSS overrides.
+"""
+
+from __future__ import annotations
+
+import streamlit as st
+
+from config.theme import BORDER_RADIUS_PX, FONT_FAMILY, PALETTE
+
+
+def inject_global_styles() -> None:
+    """Inject custom CSS once per run to style Streamlit chrome and reusable components."""
+    css = f"""
+<style>
+:root {{
+    --color-white: {PALETTE["white"]};
+    --color-primary: {PALETTE["primary_green"]};
+    --color-light: {PALETTE["light_green"]};
+    --color-secondary: {PALETTE["secondary_green"]};
+    --color-text: {PALETTE["dark_text"]};
+    --color-muted: {PALETTE["muted_text"]};
+    --color-subtle: {PALETTE["subtle_text"]};
+    --color-border: {PALETTE["border"]};
+    --color-border-strong: {PALETTE["soft_border"]};
+    --radius: {BORDER_RADIUS_PX}px;
+    --sidebar-inset-x: 0.75rem;
+    --space-section-top: 2rem;
+    --space-section-bottom: 1rem;
+    --space-card-y: 1.15rem;
+    --space-card-x: 1.3rem;
+}}
+
+html, body, [class*="css"] {{
+    font-family: {FONT_FAMILY};
+    color: var(--color-text);
+}}
+
+/* Main application canvas */
+.stApp {{
+    background-color: var(--color-white);
+    color: var(--color-text);
+}}
+
+/* Clean top bar */
+header[data-testid="stHeader"] {{
+    background-color: var(--color-white);
+    border-bottom: 1px solid var(--color-border);
+}}
+
+/* Hide deploy button & footer noise; keep sidebar collapse toggle accessible */
+[data-testid="stDeployButton"],
+footer,
+#MainMenu {{
+    visibility: hidden;
+}}
+
+/* Main content container rhythm */
+.block-container {{
+    padding-top: 2rem !important;
+    padding-bottom: 2.8rem !important;
+    padding-left: 2.6rem !important;
+    padding-right: 2.6rem !important;
+    max-width: 1340px;
+}}
+
+/* Predictable vertical spacing between stacked blocks in main canvas */
+.stApp .block-container > div[data-testid="stVerticalBlock"] {{
+    gap: 0.85rem;
+}}
+
+/* Native bordered Streamlit containers (chart & panel frames) */
+[data-testid="stVerticalBlockBorderWrapper"] {{
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius) !important;
+    background-color: var(--color-white);
+    padding: 0.95rem 1.05rem !important;
+}}
+
+/* ============================================================
+   SIDEBAR — uniform spacing, fixed icon axis, crisp alignment
+   ============================================================ */
+section[data-testid="stSidebar"] {{
+    background-color: var(--color-white);
+    border-right: 1px solid var(--color-border);
+    min-width: 274px;
+    max-width: 292px;
+}}
+
+section[data-testid="stSidebar"] > div:first-child {{
+    padding: 1.25rem 0.95rem 1.25rem 0.95rem !important;
+}}
+
+/* Eliminate negative-margin hacks: control sidebar item rhythm via flex gap */
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] {{
+    gap: 0.24rem !important;
+}}
+
+section[data-testid="stSidebar"] [data-testid="stElementContainer"] {{
+    margin: 0 !important;
+}}
+
+/* Sidebar brand block */
+.fppa-brand {{
+    display: flex;
+    align-items: center;
+    gap: 0.78rem;
+    padding: 0.25rem var(--sidebar-inset-x) 1.05rem var(--sidebar-inset-x);
+    margin-bottom: 0.45rem;
+    border-bottom: 1px solid var(--color-border);
+}}
+
+.fppa-brand-mark {{
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    background-color: var(--color-primary);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}}
+
+.fppa-brand-text {{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}}
+
+.fppa-brand-title {{
+    font-size: 0.97rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+}}
+
+.fppa-brand-subtitle {{
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    line-height: 1.28;
+    margin-top: 0.14rem;
+}}
+
+/* Sidebar group labels aligned to exact same left axis as nav button border+padding */
+.fppa-nav-group {{
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--color-subtle);
+    padding: 0.85rem var(--sidebar-inset-x) 0.3rem calc(var(--sidebar-inset-x) + 3px);
+    margin-top: 0.55rem;
+    border-top: 1px solid var(--color-border);
+    line-height: 1.2;
+}}
+
+.fppa-nav-group--first {{
+    border-top: none;
+    margin-top: 0.1rem;
+    padding-top: 0.4rem;
+}}
+
+/* Sidebar navigation buttons — fixed height, fixed icon slot, equal gap */
+section[data-testid="stSidebar"] .stButton {{
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
+}}
+
+section[data-testid="stSidebar"] .stButton > button {{
+    width: 100% !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 var(--sidebar-inset-x) !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0.68rem !important;
+    text-align: left !important;
+    border-radius: var(--radius) !important;
+    box-shadow: none !important;
+    line-height: 1 !important;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}}
+
+/* Force inner button wrapper div (Streamlit 1.40+) onto one exact horizontal axis */
+section[data-testid="stSidebar"] .stButton > button > div:not([data-testid="stMarkdownContainer"]),
+section[data-testid="stSidebar"] .stButton > button > span:not([data-testid="stIconMaterial"]) {{
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0.68rem !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+}}
+
+/* Fixed-size icon container so every label starts on the exact same vertical line */
+section[data-testid="stSidebar"] .stButton > button [data-testid="stIconMaterial"] {{
+    font-size: 1.125rem !important;
+    width: 20px !important;
+    min-width: 20px !important;
+    max-width: 20px !important;
+    height: 20px !important;
+    line-height: 20px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 20px !important;
+    color: inherit !important;
+}}
+
+section[data-testid="stSidebar"] .stButton > button [data-testid="stMarkdownContainer"] {{
+    display: inline-flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}}
+
+section[data-testid="stSidebar"] .stButton > button [data-testid="stMarkdownContainer"] p {{
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 0.855rem !important;
+    line-height: 1.2 !important;
+    color: inherit !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}}
+
+/* Inactive state: dark charcoal icon + text */
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"] {{
+    background-color: transparent !important;
+    color: var(--color-text) !important;
+    border: 1px solid transparent !important;
+    border-left: 3px solid transparent !important;
+    font-weight: 500 !important;
+}}
+
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {{
+    background-color: var(--color-light) !important;
+    color: var(--color-primary) !important;
+    border-color: transparent !important;
+    border-left: 3px solid var(--color-border-strong) !important;
+}}
+
+/* Active state: subtle light-green surface + primary-green icon/text + left accent */
+section[data-testid="stSidebar"] .stButton > button[kind="primary"] {{
+    background-color: var(--color-light) !important;
+    color: var(--color-primary) !important;
+    border: 1px solid var(--color-border) !important;
+    border-left: 3px solid var(--color-primary) !important;
+    font-weight: 600 !important;
+}}
+
+section[data-testid="stSidebar"] .stButton > button[kind="primary"]:hover {{
+    background-color: var(--color-light) !important;
+    color: var(--color-primary) !important;
+    border: 1px solid var(--color-border-strong) !important;
+    border-left: 3px solid var(--color-primary) !important;
+}}
+
+section[data-testid="stSidebar"] .stButton > button:focus {{
+    box-shadow: none !important;
+    outline: 1px solid var(--color-secondary) !important;
+    outline-offset: 0px !important;
+}}
+
+/* Sidebar status panel */
+.fppa-sidebar-status {{
+    margin-top: 1.35rem;
+    padding: 0.9rem 0.95rem 0.72rem 0.95rem;
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}}
+
+.fppa-sidebar-status-title {{
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--color-primary);
+    padding-bottom: 0.48rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--color-border);
+}}
+
+.fppa-status-row {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    padding: 0.36rem 0;
+    color: var(--color-text);
+    border-bottom: 1px solid var(--color-border);
+}}
+
+.fppa-status-row:last-child {{
+    border-bottom: none;
+    padding-bottom: 0.1rem;
+}}
+
+.fppa-status-key {{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.46rem;
+    color: var(--color-muted);
+}}
+
+.fppa-status-dot {{
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--color-border-strong);
+    flex-shrink: 0;
+}}
+
+.fppa-status-dot--active {{
+    background-color: var(--color-primary);
+}}
+
+.fppa-status-val {{
+    font-weight: 600;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+}}
+
+.fppa-status-val--active {{
+    color: var(--color-primary);
+}}
+
+.fppa-sidebar-foot {{
+    margin-top: 0.68rem;
+    font-size: 0.7rem;
+    color: var(--color-subtle);
+    padding: 0 0.2rem;
+    text-align: left;
+}}
+
+/* ============================================================
+   MAIN CONTENT BUTTONS
+   ============================================================ */
+.stApp .block-container .stButton > button {{
+    min-height: 38px;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-white);
+    color: var(--color-text);
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 0.48rem 0.95rem;
+    box-shadow: none;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}}
+
+.stApp .block-container .stButton > button:hover {{
+    background-color: var(--color-light);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}}
+
+/* ============================================================
+   PAGE HEADER — reset Streamlit h1/p defaults cleanly
+   ============================================================ */
+.stApp .fppa-page-header {{
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius);
+    padding: 1.3rem 1.5rem 1.3rem 1.55rem;
+    margin: 0 0 0.9rem 0;
+}}
+
+.stApp .fppa-breadcrumb {{
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.085em;
+    color: var(--color-primary);
+    margin: 0 0 0.4rem 0;
+    line-height: 1.2;
+}}
+
+.stApp .fppa-page-header-row {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}}
+
+.stApp [data-testid="stMarkdownContainer"] .fppa-page-header h1.fppa-page-title,
+.stApp .fppa-page-header h1.fppa-page-title {{
+    font-size: 1.72rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.025em !important;
+    color: var(--color-text) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.2 !important;
+}}
+
+.stApp [data-testid="stMarkdownContainer"] .fppa-page-header p.fppa-page-subtitle,
+.stApp .fppa-page-header p.fppa-page-subtitle {{
+    font-size: 0.9rem !important;
+    color: var(--color-muted) !important;
+    margin: 0.48rem 0 0 0 !important;
+    padding: 0 !important;
+    line-height: 1.5 !important;
+    max-width: 780px;
+}}
+
+/* Status badges */
+.fppa-badge {{
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.34rem 0.75rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-primary);
+    background-color: var(--color-white);
+    color: var(--color-primary);
+    white-space: nowrap;
+    letter-spacing: 0.015em;
+    line-height: 1.2;
+}}
+
+.fppa-badge--neutral {{
+    background-color: var(--color-white);
+    border-color: var(--color-border-strong);
+    color: var(--color-muted);
+}}
+
+/* ============================================================
+   SECTION HEADINGS — generous gap from left green accent line
+   ============================================================ */
+.stApp .fppa-section-heading {{
+    margin: var(--space-section-top) 0 var(--space-section-bottom) 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    border-bottom: 1px solid var(--color-border);
+    padding: 0 0 0.6rem 0;
+}}
+
+.stApp [data-testid="stMarkdownContainer"] .fppa-section-heading h2.fppa-section-title,
+.stApp .fppa-section-heading h2.fppa-section-title {{
+    font-size: 1.03rem !important;
+    font-weight: 700 !important;
+    color: var(--color-text) !important;
+    letter-spacing: -0.01em !important;
+    margin: 0 !important;
+    padding: 0.08rem 0 0.08rem 0.9rem !important;
+    border-left: 3px solid var(--color-primary) !important;
+    line-height: 1.3 !important;
+}}
+
+.stApp .fppa-section-meta {{
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--color-subtle);
+    line-height: 1.3;
+}}
+
+/* ============================================================
+   KPI CARDS — uniform height and generous internal breathing room
+   ============================================================ */
+.stApp .fppa-kpi-card {{
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-top: 3px solid var(--color-primary);
+    border-radius: var(--radius);
+    padding: var(--space-card-y) var(--space-card-x);
+    min-height: 118px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 140ms ease, background-color 140ms ease;
+}}
+
+.stApp .fppa-kpi-card:hover {{
+    border-color: var(--color-secondary);
+    background-color: #F9FCF8;
+}}
+
+.stApp .fppa-kpi-label {{
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.075em;
+    color: var(--color-primary);
+    margin: 0 0 0.55rem 0;
+    line-height: 1.25;
+}}
+
+.stApp .fppa-kpi-value {{
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    margin: 0 0 0.5rem 0;
+}}
+
+.stApp .fppa-kpi-value--empty {{
+    color: var(--color-subtle);
+}}
+
+.stApp .fppa-kpi-caption {{
+    font-size: 0.78rem;
+    color: var(--color-muted);
+    line-height: 1.38;
+    margin: 0;
+}}
+
+/* ============================================================
+   INFORMATION CARDS
+   ============================================================ */
+.stApp .fppa-card {{
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-card-y) var(--space-card-x);
+    height: 100%;
+}}
+
+.stApp .fppa-card--tinted {{
+    background-color: var(--color-light);
+}}
+
+.stApp .fppa-card-title {{
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0 0 0.45rem 0;
+    line-height: 1.3;
+}}
+
+.stApp [data-testid="stMarkdownContainer"] .fppa-card p.fppa-card-body,
+.stApp .fppa-card p.fppa-card-body {{
+    font-size: 0.85rem !important;
+    color: var(--color-muted) !important;
+    line-height: 1.56 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}}
+
+.stApp .fppa-card-list {{
+    margin: 0.6rem 0 0 0;
+    padding-left: 1.2rem;
+    font-size: 0.83rem;
+    color: var(--color-muted);
+    line-height: 1.72;
+}}
+
+/* ============================================================
+   HIGHLIGHT CARDS (with club emblems & player portraits)
+   ============================================================ */
+.stApp .fppa-highlight-card {{
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 140ms ease;
+}}
+
+.stApp .fppa-highlight-card:hover {{
+    border-color: var(--color-secondary);
+}}
+
+.stApp .fppa-highlight-card--tinted {{
+    background-color: var(--color-light);
+}}
+
+.stApp .fppa-highlight-top {{
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 0.72rem;
+}}
+
+.stApp .fppa-highlight-media {{
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-shrink: 0;
+}}
+
+.stApp .fppa-highlight-text {{
+    min-width: 0;
+}}
+
+.stApp .fppa-highlight-label {{
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.075em;
+    color: var(--color-primary);
+    margin: 0 0 0.22rem 0;
+    line-height: 1.2;
+}}
+
+.stApp .fppa-highlight-value {{
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}}
+
+.stApp .fppa-highlight-detail {{
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    line-height: 1.45;
+    border-top: 1px solid var(--color-border);
+    padding-top: 0.55rem;
+}}
+
+/* ============================================================
+   ENTITY PROFILE CARD (reusable across Player / Team pages)
+   ============================================================ */
+.stApp .fppa-profile-card {{
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.45rem;
+    flex-wrap: wrap;
+}}
+
+.stApp .fppa-profile-avatar {{
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+}}
+
+.stApp .fppa-profile-main {{
+    flex: 1 1 200px;
+    min-width: 0;
+}}
+
+.stApp .fppa-profile-title {{
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.25;
+}}
+
+.stApp .fppa-profile-club {{
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    margin-top: 0.3rem;
+}}
+
+.stApp .fppa-profile-subtitle {{
+    font-size: 0.81rem;
+    color: var(--color-muted);
+    margin-top: 0.25rem;
+}}
+
+.stApp .fppa-profile-stats {{
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}}
+
+.stApp .fppa-profile-stat {{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}}
+
+.stApp .fppa-profile-stat-val {{
+    font-size: 1.28rem;
+    font-weight: 700;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}}
+
+.stApp .fppa-profile-stat-lbl {{
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-subtle);
+    margin-top: 0.15rem;
+}}
+
+/* ============================================================
+   EMPTY STATES
+   ============================================================ */
+.stApp .fppa-empty-state {{
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-primary);
+    border-radius: var(--radius);
+    padding: 1.4rem 1.55rem;
+    margin: 0.35rem 0 0.75rem 0;
+}}
+
+.stApp .fppa-empty-eyebrow {{
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.085em;
+    color: var(--color-primary);
+    margin: 0 0 0.38rem 0;
+    line-height: 1.2;
+}}
+
+.stApp .fppa-empty-title {{
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0 0 0.42rem 0;
+    line-height: 1.3;
+}}
+
+.stApp [data-testid="stMarkdownContainer"] .fppa-empty-state p.fppa-empty-message,
+.stApp .fppa-empty-state p.fppa-empty-message {{
+    font-size: 0.86rem !important;
+    color: var(--color-muted) !important;
+    line-height: 1.56 !important;
+    max-width: 820px;
+    margin: 0 !important;
+    padding: 0 !important;
+}}
+
+.stApp .fppa-empty-meta {{
+    margin-top: 0.78rem;
+    font-size: 0.76rem;
+    color: var(--color-subtle);
+    line-height: 1.4;
+}}
+
+/* ============================================================
+   CHART FRAMES & HEADERS
+   ============================================================ */
+.stApp .fppa-chart-frame {{
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1.15rem 1.25rem;
+    height: 100%;
+}}
+
+.stApp .fppa-chart-frame-head {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.65rem;
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    gap: 0.75rem;
+}}
+
+.stApp .fppa-chart-frame-title {{
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.25;
+}}
+
+.stApp .fppa-chart-frame-type {{
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--color-primary);
+    white-space: nowrap;
+}}
+
+.stApp .fppa-chart-canvas {{
+    border: 1px dashed var(--color-border-strong);
+    background-color: var(--color-light);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem 1.25rem;
+}}
+
+.stApp .fppa-chart-canvas-title {{
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0 0 0.3rem 0;
+}}
+
+.stApp .fppa-chart-canvas-desc {{
+    font-size: 0.78rem;
+    color: var(--color-subtle);
+    max-width: 360px;
+    line-height: 1.48;
+}}
+
+/* Refined radio toggle & checkbox alignment */
+.stApp div[data-testid="stRadio"] > div[role="radiogroup"] {{
+    gap: 0.6rem;
+    padding: 0.1rem 0 0.25rem 0;
+}}
+
+.stApp div[data-testid="stRadio"] label {{
+    font-size: 0.81rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    align-items: center;
+}}
+
+.stApp div[data-testid="stCheckbox"] {{
+    padding-top: 0.18rem;
+    padding-bottom: 0.18rem;
+}}
+
+/* ============================================================
+   TABLES — consistent padding, vertical centering, aligned numbers
+   ============================================================ */
+.stApp .fppa-table-wrap {{
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-white);
+    margin: 0.15rem 0 0.3rem 0;
+}}
+
+.stApp .fppa-table {{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    font-variant-numeric: tabular-nums;
+}}
+
+.stApp .fppa-table th {{
+    background-color: var(--color-light);
+    color: var(--color-muted);
+    font-weight: 700;
+    font-size: 0.69rem;
+    text-transform: uppercase;
+    letter-spacing: 0.065em;
+    text-align: left;
+    padding: 0.72rem 0.9rem;
+    border-bottom: 1px solid var(--color-border-strong);
+    white-space: nowrap;
+    vertical-align: middle;
+}}
+
+.stApp .fppa-table td {{
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+    vertical-align: middle;
+    line-height: 1.5;
+}}
+
+.stApp .fppa-table th.fppa-col-right,
+.stApp .fppa-table td.fppa-col-right {{
+    text-align: right;
+}}
+
+.stApp .fppa-table th.fppa-col-center,
+.stApp .fppa-table td.fppa-col-center {{
+    text-align: center;
+}}
+
+.stApp .fppa-table tbody tr:last-child td {{
+    border-bottom: none;
+}}
+
+.stApp .fppa-table tbody tr {{
+    transition: background-color 110ms ease;
+}}
+
+.stApp .fppa-table tbody tr:hover td {{
+    background-color: var(--color-light);
+}}
+
+/* Subtle league tier row markers (strictly white & green palette) */
+.stApp .fppa-table tbody tr.fppa-row--top4 td:first-child {{
+    box-shadow: inset 3px 0 0 var(--color-primary);
+}}
+
+.stApp .fppa-table tbody tr.fppa-row--relegation td {{
+    background-color: #F9FCF8;
+}}
+
+.stApp .fppa-table tbody tr.fppa-row--relegation td:first-child {{
+    box-shadow: inset 3px 0 0 var(--color-border-strong);
+}}
+
+/* Subtle legend swatch strip under standings tables */
+.stApp .fppa-tier-legend {{
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    color: var(--color-muted);
+    margin: 0.45rem 0 0 0.1rem;
+}}
+
+.stApp .fppa-tier-legend-item {{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}}
+
+.stApp .fppa-tier-bar {{
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+}}
+
+.stApp .fppa-tier-bar--top4 {{
+    background-color: var(--color-primary);
+}}
+
+.stApp .fppa-tier-bar--rel {{
+    background-color: var(--color-border-strong);
+}}
+
+.stApp .fppa-table code {{
+    display: inline-block;
+    font-size: 0.77rem;
+    line-height: 1.35;
+    color: var(--color-primary);
+    background-color: var(--color-light);
+    padding: 0.14rem 0.42rem;
+    margin: 0.1rem 0.05rem;
+    border-radius: 3px;
+    border: 1px solid var(--color-border);
+}}
+
+/* Entity media cells */
+.stApp .fppa-team-cell {{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.62rem;
+    white-space: nowrap;
+    vertical-align: middle;
+}}
+
+.stApp .fppa-team-logo {{
+    object-fit: contain;
+    flex-shrink: 0;
+    display: block;
+}}
+
+.stApp .fppa-player-cell {{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.72rem;
+    min-width: 175px;
+    vertical-align: middle;
+}}
+
+.stApp .fppa-player-photo {{
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top center;
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border-strong);
+    flex-shrink: 0;
+    display: block;
+}}
+
+.stApp .fppa-player-meta {{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}}
+
+.stApp .fppa-player-club {{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.74rem;
+    color: var(--color-muted);
+    margin-top: 0.14rem;
+    line-height: 1.2;
+    white-space: nowrap;
+}}
+
+.stApp .fppa-entity-name {{
+    color: var(--color-text);
+    line-height: 1.25;
+}}
+
+.stApp .fppa-entity-name--bold {{
+    font-weight: 600;
+}}
+
+/* Rank badge */
+.stApp .fppa-rank-chip {{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 0.25rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-muted);
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+}}
+
+.stApp .fppa-rank-chip--top {{
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-primary);
+    font-weight: 700;
+}}
+
+/* Compact W / D / L form pills (strictly white & green palette) */
+.stApp .fppa-form-strip {{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22rem;
+    white-space: nowrap;
+    vertical-align: middle;
+}}
+
+.stApp .fppa-form-pill {{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 3px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    line-height: 1;
+}}
+
+.stApp .fppa-form-pill--w {{
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}}
+
+.stApp .fppa-form-pill--d {{
+    background-color: var(--color-light);
+    color: var(--color-muted);
+    border: 1px solid var(--color-border-strong);
+}}
+
+.stApp .fppa-form-pill--l {{
+    background-color: var(--color-white);
+    color: var(--color-subtle);
+    border: 1px solid var(--color-border);
+}}
+
+/* Palette swatch row */
+.stApp .fppa-swatch {{
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    border: 1px solid var(--color-border-strong);
+    vertical-align: middle;
+    margin-right: 0.5rem;
+}}
+
+/* Table subheader label */
+.stApp .fppa-subtable-head {{
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0.1rem 0 0.55rem 0;
+    padding: 0 0.1rem;
+}}
+
+.stApp .fppa-subtable-title {{
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--color-text);
+}}
+
+.stApp .fppa-subtable-meta {{
+    font-size: 0.72rem;
+    color: var(--color-subtle);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.055em;
+}}
+
+/* Filter bar note */
+.stApp .fppa-filter-note {{
+    font-size: 0.78rem;
+    color: var(--color-subtle);
+    margin: 0.15rem 0 0.55rem 0;
+    line-height: 1.4;
+}}
+
+/* Inputs & expanders */
+.stApp .stSelectbox label,
+.stApp .stMultiSelect label,
+.stApp .stTextInput label,
+.stApp .stSlider label {{
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-muted);
+    margin-bottom: 0.3rem;
+}}
+
+.stApp div[data-testid="stExpander"] {{
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-white);
+    margin-top: 0.35rem;
+}}
+
+.stApp div[data-testid="stExpander"] summary {{
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--color-text);
+    padding: 0.65rem 0.9rem;
+}}
+
+/* Footer */
+.stApp .fppa-footer {{
+    margin-top: 2.8rem;
+    padding: 1rem 0.1rem 0 0.1rem;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 0.75rem;
+    color: var(--color-subtle);
+}}
+
+/* Spacing helpers */
+.fppa-spacer-sm {{
+    height: 0.85rem;
+}}
+
+.fppa-spacer-md {{
+    height: 1.35rem;
+}}
+</style>
+"""
+    st.markdown(css, unsafe_allow_html=True)
