@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from html import escape
+
 import pandas as pd
 import streamlit as st
 
@@ -15,6 +17,7 @@ from components.comparison_charts import (
 from components.empty_states import render_empty_state
 from components.layout import (
     render_clean_table,
+    render_notice_banner,
     render_page_header,
     render_section_heading,
     render_vertical_spacer,
@@ -55,9 +58,9 @@ def _profile_subtitle(row: dict[str, object]) -> str:
 
 def _leader_badge(leader: str, name_a: str, name_b: str) -> str:
     if leader == "A":
-        return f'__RAW__<span class="fppa-badge" style="padding:0.15rem 0.5rem;font-size:0.7rem;">{name_a}</span>'
+        return f'__RAW__<span class="fppa-badge" style="padding:0.15rem 0.5rem;font-size:0.7rem;">{escape(name_a)}</span>'
     if leader == "B":
-        return f'__RAW__<span class="fppa-badge" style="padding:0.15rem 0.5rem;font-size:0.7rem;">{name_b}</span>'
+        return f'__RAW__<span class="fppa-badge" style="padding:0.15rem 0.5rem;font-size:0.7rem;">{escape(name_b)}</span>'
     return '__RAW__<span class="fppa-badge fppa-badge--neutral" style="padding:0.15rem 0.5rem;font-size:0.7rem;">Tie</span>'
 
 
@@ -94,12 +97,10 @@ def render(status: DataSourceStatus) -> None:
     render_page_header(
         title="Player Comparison",
         subtitle=(
-            f"Compare any two cached single-season {league_name} {season_label} players side by side "
+            f"Compare any two {league_name} {season_label} players side by side "
             "using only metrics available for both players."
         ),
         section_group=f"Core  /  {league_name} {season_label}",
-        status_label=f"{len(pool)} Players Available",
-        status_active=len(pool) >= 2,
     )
 
     if len(pool) < 2:
@@ -113,16 +114,13 @@ def render(status: DataSourceStatus) -> None:
         return
 
     # Compact coverage notice
-    st.markdown(
-        '<div style="background:#F3F8F2;border:1px solid #E5EAE5;border-left:3px solid #2E8B57;'
-        'border-radius:4px;padding:0.65rem 0.95rem;font-size:0.8rem;color:#4D5A4D;">'
-        f'<strong style="color:#202820;">Coverage Notice:</strong> '
-        f"Pool contains <strong>{len(pool)} unique single-season players</strong> merged from "
-        f"<code>players.csv</code> ({pages_txt}), <code>top_scorers.csv</code>, and "
-        "<code>top_assists.csv</code>. Anomalous &gt;38-appearance rows are excluded. "
-        "Only statistics present for both players are compared."
-        "</div>",
-        unsafe_allow_html=True,
+    render_notice_banner(
+        "Coverage Notice",
+        (
+            f"Pool contains {len(pool)} unique single-season players merged from "
+            f"players.csv ({pages_txt}), top_scorers.csv, and top_assists.csv. "
+            "Anomalous >38-appearance rows are excluded. Only statistics present for both players are compared."
+        ),
     )
 
     # 1. Player Selection (prevents selecting the same player twice)

@@ -9,6 +9,7 @@ from components.charts import render_plotly_chart
 from components.empty_states import render_empty_state
 from components.layout import (
     render_clean_table,
+    render_notice_banner,
     render_page_header,
     render_section_heading,
     render_vertical_spacer,
@@ -93,8 +94,6 @@ def render(status: DataSourceStatus) -> None:
             title="Player Analytics",
             subtitle="Explore individual player profiles, attacking/passing/defensive stats, and leaderboards.",
             section_group="Core  /  Individual Performance",
-            status_label=status.summary_label,
-            status_active=status.has_any_source,
         )
         render_empty_state(
             title="No player datasets available",
@@ -121,21 +120,17 @@ def render(status: DataSourceStatus) -> None:
             f"Full stat profiles cover {page_meta['retrieved_count']} retrieved records ({pages_txt})."
         ),
         section_group=f"Core  /  {league_name} {season_label}",
-        status_label=f"{page_meta['retrieved_count']} Profiles Cached",
-        status_active=True,
     )
 
     # Compact, honest data-coverage note
-    st.markdown(
-        '<div style="background:#F3F8F2;border:1px solid #E5EAE5;border-left:3px solid #2E8B57;'
-        'border-radius:4px;padding:0.65rem 0.95rem;font-size:0.8rem;color:#4D5A4D;">'
-        f'<strong style="color:#202820;">Coverage Notice:</strong> '
-        f"The Player Explorer displays <strong>{page_meta['retrieved_count']} retrieved records</strong> "
-        f"({pages_txt}) — not the full {league_name} database. Missing statistics are shown as "
-        "<strong>N/A</strong>. League-wide Top Scorers and Top Assists leaderboards use dedicated API snapshots "
-        "with anomalous &gt;38-appearance rows excluded."
-        "</div>",
-        unsafe_allow_html=True,
+    render_notice_banner(
+        "Coverage Notice",
+        (
+            f"The Player Explorer displays {page_meta['retrieved_count']} retrieved records "
+            f"({pages_txt}) — not the full {league_name} database. Missing statistics are shown as "
+            "N/A. League-wide Top Scorers and Top Assists leaderboards use dedicated snapshots "
+            "with anomalous >38-appearance rows excluded."
+        ),
     )
 
     players = enrich_players(players_raw)

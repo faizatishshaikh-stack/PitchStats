@@ -63,9 +63,13 @@ def build_player_ranking_bar(
     apply_brand_layout(fig)
     fig.update_layout(
         height=chart_h,
-        margin={"l": 195, "r": 34, "t": 18, "b": 42},
+        margin={"l": 16, "r": 32, "t": 18, "b": 42},
         xaxis={"title": metric_label, "range": [0, max_x]},
-        yaxis={"gridcolor": "rgba(0,0,0,0)", "tickfont": {"size": 10.5, "color": PALETTE["dark_text"]}},
+        yaxis={
+            "automargin": True,
+            "gridcolor": "rgba(0,0,0,0)",
+            "tickfont": {"size": 10.2, "color": PALETTE["dark_text"]},
+        },
     )
     return fig
 

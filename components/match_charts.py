@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from html import escape
 from typing import Any
 
 import pandas as pd
@@ -81,9 +82,13 @@ def build_highest_scoring_matches_bar(top_matches_df: pd.DataFrame) -> go.Figure
         barmode="stack",
         bargap=0.28,
         height=390,
-        margin={"l": 215, "r": 30, "t": 34, "b": 42},
+        margin={"l": 16, "r": 28, "t": 34, "b": 42},
         xaxis={"title": "Total Goals", "range": [0, max_x], "dtick": 1},
-        yaxis={"gridcolor": "rgba(0,0,0,0)", "tickfont": {"size": 10, "color": PALETTE["dark_text"]}},
+        yaxis={
+            "automargin": True,
+            "gridcolor": "rgba(0,0,0,0)",
+            "tickfont": {"size": 9.8, "color": PALETTE["dark_text"]},
+        },
     )
     return fig
 
@@ -111,6 +116,7 @@ def build_selected_match_halves_chart(match_row: dict[str, Any]) -> go.Figure:
         h_vals = [int(match_row["home_goals"])]
         a_vals = [int(match_row["away_goals"])]
 
+    esc_home, esc_away = escape(home), escape(away)
     fig = go.Figure()
     fig.add_trace(
         go.Bar(
@@ -121,7 +127,7 @@ def build_selected_match_halves_chart(match_row: dict[str, Any]) -> go.Figure:
             text=[str(v) for v in h_vals],
             textposition="outside",
             textfont={"size": 11, "color": PALETTE["dark_text"]},
-            hovertemplate=f"<b>{home}</b><br>%{{x}}: %{{y}} goals<extra></extra>",
+            hovertemplate=f"<b>{esc_home}</b><br>%{{x}}: %{{y}} goals<extra></extra>",
         )
     )
     fig.add_trace(
@@ -133,7 +139,7 @@ def build_selected_match_halves_chart(match_row: dict[str, Any]) -> go.Figure:
             text=[str(v) for v in a_vals],
             textposition="outside",
             textfont={"size": 11, "color": PALETTE["muted_text"]},
-            hovertemplate=f"<b>{away}</b><br>%{{x}}: %{{y}} goals<extra></extra>",
+            hovertemplate=f"<b>{esc_away}</b><br>%{{x}}: %{{y}} goals<extra></extra>",
         )
     )
 

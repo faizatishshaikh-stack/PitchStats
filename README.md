@@ -1,8 +1,22 @@
-# Football Player Performance & Team Analytics
+# PitchStats
 
-A modular Python and Streamlit foundation for analyzing football player, team, league, and match statistics using Pandas, NumPy, Plotly, and Requests.
+**Football Performance & Team Analytics** — *See the game beyond the score.*
 
-This initial release establishes the project architecture, strict white-and-green visual design system, nine-section navigation, secure API configuration scaffolding, caching layer, and honest empty states. No fabricated football statistics are included.
+A modular Python and Streamlit football analytics platform built with **Pandas**, **NumPy**, **Plotly**, and **Requests**, powered by **API-Football v3** snapshots (initially focused on **Premier League 2024–25**, `league_id = 39`). All analytics pages run strictly from locally cached CSV snapshots and cached PNG media assets with zero live API calls on page load.
+
+---
+
+## Implemented Sections (9 Pages)
+
+1. **Overview Dashboard** — KPIs, standings preview, team performance scatter/points chart, matchday scoring trend, Top Scorers & Top Assists with player portraits, and season highlights.
+2. **Player Analytics** — Searchable/filterable player explorer, detailed player profiles (Attacking, Passing, Defensive), recorded-action charts, and leaderboards.
+3. **Team Analytics** — Club selector across all 20 teams, club profile cards, club vs. league average benchmarks, home/away splits, cumulative points progression, and filterable match history.
+4. **Player Comparison** — Side-by-side comparison of any two distinct single-season players with radar chart, share bars, dual-scale playing-time subplot, and strictly comparable metric tables.
+5. **League Insights** — Full sortable/filterable 20-club table (subtle top-4 & relegation cues), attacking/defensive analysis, home vs. away splits, half-season consistency dumbbell, goal distribution, and key findings.
+6. **Performance Rankings** — 8 player leaderboards with Top 3 podium strip, position/club/min-appearances/sort filters, contextual charts, and anomaly disclosures.
+7. **Match Analysis** — Match explorer across all 380 fixtures, editorial scoreboard details, half-by-half breakdowns, season venue-average context, and league-wide match visuals.
+8. **Data Insights** — Dynamic automated findings, Pearson correlation matrix & OLS regression scatters, player efficiency analysis, top exact scorelines, 1st vs. 2nd half trends, plus collapsed maintenance/cache controls.
+9. **About Project** — Architecture, technology stack, design tokens, dataset coverage/limitations, and project status.
 
 ---
 
@@ -10,84 +24,79 @@ This initial release establishes the project architecture, strict white-and-gree
 
 ```text
 Data Analytics Project/
-├── app.py                          # Entry point, page config, sidebar & view routing
-├── requirements.txt                # Minimal core dependencies
-├── .env.example                    # Template for local environment variables
-├── .gitignore                      # Excludes secrets, .env, caches, venv, raw datasets
+├── app.py                              # Entry point, page config, CSS, top bar, sidebar & routing
+├── requirements.txt                    # Minimal core dependencies
+├── .env.example                        # Safe template for local environment variables
+├── .gitignore                          # Excludes .env, secrets, caches, venv, datasets & media
 ├── .streamlit/
-│   ├── config.toml                 # White-and-green Streamlit theme configuration
-│   └── secrets.toml.example        # Template for Streamlit secrets
+│   ├── config.toml                     # White-and-green Streamlit theme configuration
+│   └── secrets.toml.example            # Safe template for Streamlit secrets
 ├── config/
-│   ├── settings.py                 # App constants, API settings & secret resolution
-│   ├── theme.py                    # Canonical colour palette & design tokens
-│   └── navigation.py               # Ordered 9-section navigation registry
+│   ├── settings.py                     # Branding, API-Football defaults & secret resolution
+│   ├── theme.py                        # Canonical colour palette & design tokens
+│   └── navigation.py                   # Ordered 9-section navigation registry with line icons
 ├── components/
-│   ├── styles.py                   # Global editorial CSS stylesheet
-│   ├── layout.py                   # Page header, section headings, clean tables, footer
-│   ├── cards.py                    # KPI placeholder cards & informational cards
-│   ├── empty_states.py             # Reusable empty-state panels & disabled filter bars
-│   ├── sidebar.py                  # Branded sidebar, grouped nav & source status
-│   └── charts.py                   # Branded Plotly layout helper & chart frame placeholders
+│   ├── styles.py                       # Global responsive white-and-green editorial CSS
+│   ├── topbar.py                       # Compact top bar (breadcrumb, competition, season)
+│   ├── sidebar.py                      # PitchStats logo & grouped icon navigation
+│   ├── layout.py                       # Page headers, section headings, tables, notice banner, footer
+│   ├── cards.py                        # KPI cards & informational cards
+│   ├── empty_states.py                 # Reusable empty-state panels
+│   ├── media.py                        # Club emblems, player portraits, profile cards, form pills
+│   ├── charts.py                       # Shared Plotly theme & Overview chart builders
+│   ├── league_charts.py                # League Insights Plotly visualizations
+│   ├── team_charts.py                  # Team Analytics Plotly visualizations
+│   ├── match_charts.py                 # Match Analysis Plotly visualizations
+│   ├── player_charts.py                # Player Analytics Plotly visualizations
+│   ├── comparison_charts.py            # Player Comparison radar, subplot & share charts
+│   ├── rankings_charts.py              # Podium cards & Performance Rankings charts
+│   └── insights_charts.py              # Correlation heatmap, regressions & scoreline charts
 ├── services/
-│   ├── api_client.py               # Requests client, error/quota parsing & safe caching
-│   ├── api_football_mapper.py      # Pure API-Football v3 JSON -> DataFrame mappers
-│   ├── api_football.py             # Premier League fetchers for players, teams, standings, fixtures
-│   ├── cache_manager.py            # Streamlit cache_data configuration & clear helpers
-│   └── data_service.py             # Unified API & local dataset readiness facade
+│   ├── api_client.py                   # Requests client, HTTP/JSON error parsing & safe caching
+│   ├── api_football_mapper.py          # Pure API-Football v3 JSON -> DataFrame mappers
+│   ├── api_football.py                 # Premier League endpoint fetchers (quota-guarded)
+│   ├── ingestion.py                    # Fetch -> clean -> validate -> save orchestrator
+│   ├── media_cache.py                  # Local CDN caching for club emblems & player photos
+│   ├── cache_manager.py                # Cache TTL inspection & clear controls
+│   └── data_service.py                 # Unified API & local dataset readiness facade
 ├── data_processing/
-│   ├── schemas.py                  # Canonical dataset column contracts & empty frames
-│   ├── loaders.py                  # CSV/Excel discovery & cached loading helpers
-│   ├── processors.py               # Column normalization & per-90 rate foundation
-│   └── analytics.py                # Structural summary helpers (ready to extend)
-├── views/
-│   ├── overview.py                 # 1. Overview Dashboard (default landing page)
-│   ├── player_analytics.py         # 2. Player Analytics
-│   ├── team_analytics.py           # 3. Team Analytics
-│   ├── player_comparison.py        # 4. Player Comparison
-│   ├── league_insights.py          # 5. League Insights
-│   ├── performance_rankings.py     # 6. Performance Rankings
-│   ├── match_analysis.py           # 7. Match Analysis
-│   ├── data_insights.py            # 8. Data Insights
-│   └── about.py                    # 9. About Project
+│   ├── schemas.py                      # Canonical dataset contracts & empty DataFrame factories
+│   ├── loaders.py                      # CSV/Excel discovery & cached loading helpers
+│   ├── cleaning.py                     # Dtype normalization, deduplication & safe rates
+│   ├── validation.py                   # Schema, duplicate, null & domain validation reports
+│   ├── storage.py                      # Snapshot save/load with mtime-keyed Streamlit caching
+│   ├── processors.py                   # Column standardization & per-90 helper utilities
+│   ├── analytics.py                    # Shared KPIs, matchday trends & anomaly splitting
+│   ├── league_analytics.py             # Standings enrichment, consistency & findings
+│   ├── team_analytics.py               # Club history, venue splits & avg points curve
+│   ├── match_analytics.py              # Match enrichment, filtering & outcome summaries
+│   ├── player_analytics.py             # Player enrichment, filtering & ranking helpers
+│   ├── player_comparison.py            # Comparison pool, comparability & radar scaling
+│   ├── rankings.py                     # 8 leaderboard specs & Attacking Index composite
+│   └── insights.py                     # Correlations, OLS fits, scorelines & dynamic findings
+├── views/                              # Nine modular page views
 └── data/
-    ├── raw/                        # Place local CSV / Excel files here (gitignored)
-    └── processed/                  # Staging folder for cleaned outputs (gitignored)
+    ├── raw/                            # Future historical CSV / Excel files (gitignored)
+    ├── processed/                      # Cleaned API-Football snapshots + metadata (gitignored)
+    └── media/                          # Cached club emblem & player portrait PNGs (gitignored)
 ```
 
 ---
 
 ## Quick Start
 
-### 1. Create and activate a virtual environment (recommended)
-
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-### 2. Install dependencies
-
-```powershell
 pip install -r requirements.txt
-```
-
-### 3. Run the Streamlit app
-
-```powershell
 streamlit run app.py
 ```
 
-The application opens on **Overview Dashboard** by default.
-
 ---
 
-## Secure API & Dataset Configuration
+## API-Football & Dataset Configuration
 
-Credentials are never hardcoded or committed to source control. Choose **either** option:
-
-### Option A: Environment variables (`.env`)
-
-Copy `.env.example` to `.env` and add your API-Football key:
+Credentials are never hardcoded or committed. Copy `.env.example` to `.env` (or `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`):
 
 ```ini
 FOOTBALL_API_PROVIDER=api-football
@@ -99,34 +108,17 @@ API_CACHE_TTL_SECONDS=900
 DATASET_CACHE_TTL_SECONDS=300
 ```
 
-Leave `FOOTBALL_API_BASE_URL` blank to use the default endpoint automatically:
-- `api-football` (default, direct API-Sports v3) → `https://v3.football.api-sports.io` (`x-apisports-key`)
-- `rapidapi` → `https://api-football-v1.p.rapidapi.com/v3` (`x-rapidapi-key` + `x-rapidapi-host`)
-- `football-data` → `X-Auth-Token` (set `FOOTBALL_API_BASE_URL` explicitly)
-- `custom` → `Authorization: Bearer <key>` (set `FOOTBALL_API_BASE_URL` explicitly)
+- **Quota protection:** `services/ingestion.py` saves cleaned CSVs under `data/processed/league_<id>_season_<season>/` so Streamlit reads locally with **zero live API calls**. Initial Premier League 2024–25 ingestion used only `8 / 100` daily free-tier requests.
+- **Media caching:** `services/media_cache.py` downloads club emblems (`20/20`) and player portraits (`72/72`) from `media.api-sports.io` without sending an API key or consuming daily API data quota, with crisp SVG monogram fallbacks if an image is unavailable.
 
-### API-Football Module Usage (`services/api_football.py`)
+---
 
-All fetch functions default to Premier League (`league_id=39`) and `FOOTBALL_DEFAULT_SEASON`, cache **only successful** responses via `st.cache_data`, and return a structured `FetchResult` containing a canonical Pandas DataFrame (empty on error, never fabricated):
+## Known Data Limitations (Premier League 2024–25 Free Plan)
 
-- `fetch_teams()` → `team_profiles` (clubs & venues)
-- `fetch_standings()` → `standings` (table, form, home/away splits)
-- `fetch_top_scorers()` → `top_scorers` (ranked goals & goals/90)
-- `fetch_top_assists()` → `top_assists` (ranked assists, key passes & assists/90)
-- `fetch_fixtures()` → `fixtures` (all scheduled/live/finished fixtures)
-- `fetch_match_results()` → `fixtures` (completed results only: `FT`, `AET`, `PEN`)
-- `fetch_players(page=1)` / `fetch_players_paginated(max_pages=3)` → `players` (quota-guarded pagination)
-- `test_api_connection()` → checks `/status` on demand
-
-Use the **Test API Connection** button inside **Data Insights** to verify your key and remaining quota after configuring `.env` or `.streamlit/secrets.toml`.
-
-### Option B: Streamlit secrets (`.streamlit/secrets.toml`)
-
-Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and populate the same keys. Streamlit secrets take precedence over `.env` when both exist.
-
-### Historical CSV / Excel Datasets
-
-Place `.csv`, `.xlsx`, or `.xls` files inside `data/raw/`. The sidebar and **Data Insights** page detect them automatically. Files inside `data/raw/` and `data/processed/` are excluded by `.gitignore`.
+- **Partial player profiles:** `players.csv` currently holds `40` retrieved records (`2 of 57` API pages) to protect the `100` requests/day free-tier limit.
+- **Excluded multi-club/season anomalies:** `5` rows from API-Football `/players/topscorers` report `54–76` appearances in a 38-match season. They are automatically excluded from single-season rankings and disclosed transparently in expandable notes.
+- **Unavailable metrics:** Expected goals/assists (`xG`, `xA`), `clearances`, and per-match event statistics (`shots`, `possession`, `pass accuracy`, `corners`, `fouls`, `cards` from `/fixtures/statistics`) are not present in the cached free-tier snapshots and are omitted or displayed as `N/A` — never as zero.
+- **Odds coverage:** Disabled (`false`) for Premier League 2024 under the current API-Football plan.
 
 ---
 
@@ -136,19 +128,16 @@ Strict white-and-green palette:
 
 | Token | Hex | Usage |
 | --- | --- | --- |
-| White | `#FFFFFF` | Primary background, cards, chart canvas |
-| Primary Green | `#176B3A` | Brand mark, active navigation bar, KPI accents |
-| Light Green | `#F3F8F2` | Empty states, active nav row, table headers |
-| Secondary Green | `#2E8B57` | Chart accents, focus outlines, subtle labels |
-| Dark Text | `#202820` | Headings, body text, metrics |
+| White | `#FFFFFF` | Primary canvas, cards, chart backgrounds |
+| Primary Green | `#176B3A` | Brand mark, active nav bar, KPI accents, primary series |
+| Light Green | `#F3F8F2` | Header banner, notice banners, table headers, subtle highlights |
+| Secondary Green | `#2E8B57` | Chart accents, hover borders, subtle dividers |
+| Dark Text | `#202820` | Headings, body text, tabular metrics |
 | Borders | `#E5EAE5` | Hairline dividers, card borders, gridlines |
 
 ---
 
-## Development Roadmap
+## Project Status
 
-1. **Phase 1 (Complete):** Modular structure, white-and-green design system, 9-page navigation, empty states, API/cache/schema foundation.
-2. **Phase 2:** Connect live football API provider and add interactive CSV/Excel upload and column mapping.
-3. **Phase 3:** Build Overview, Player Analytics, Team Analytics, and League Insights charts using real data.
-4. **Phase 4:** Implement Player Comparison, Performance Rankings, and Match Analysis views.
-5. **Phase 5:** Add automated Pandas/NumPy analytical insights and export features.
+- **Phase 1–5 (Complete):** Modular foundation, API-Football v3 ingestion/validation/caching, local media caching, all 9 interactive sections, PitchStats branding, responsive layout breakpoints, and documentation.
+- **Future Extensions:** Broader player pagination, optional `/fixtures/statistics` match-event caching, and interactive historical CSV/Excel upload and column mapping.

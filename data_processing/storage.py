@@ -86,17 +86,26 @@ def save_metadata(
     return path
 
 
+@st.cache_data(ttl=get_dataset_cache_ttl(), show_spinner=False)
+def _read_metadata_json_cached(file_path: str, mtime_ns: int) -> dict[str, Any] | None:
+    _ = mtime_ns
+    try:
+        return json.loads(Path(file_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
 def load_metadata(
     league_id: int | None = None,
     season: int | None = None,
 ) -> dict[str, Any] | None:
-    """Read snapshot ``metadata.json`` if it exists on disk."""
+    """Read snapshot ``metadata.json`` via Streamlit cache invalidated on file mtime."""
     path = _metadata_file(get_snapshot_dir(league_id, season))
     if not path.exists():
         return None
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        return _read_metadata_json_cached(str(path), path.stat().st_mtime_ns)
+    except OSError:
         return None
 
 

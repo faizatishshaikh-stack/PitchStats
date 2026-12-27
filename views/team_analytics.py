@@ -84,8 +84,6 @@ def render(status: DataSourceStatus) -> None:
             title="Team Analytics",
             subtitle="Club-level season performance, attacking and defensive balance, home/away splits, and match history.",
             section_group="Core  /  Club Performance",
-            status_label=status.summary_label,
-            status_active=status.has_any_source,
         )
         render_empty_state(
             title="No team dataset snapshot available",
@@ -107,8 +105,6 @@ def render(status: DataSourceStatus) -> None:
             "comparison against league average, venue splits, points progression, and match history."
         ),
         section_group="Core  /  Club Performance",
-        status_label=f"{len(team_options)} Clubs Available",
-        status_active=True,
     )
 
     sel_col, info_col = st.columns([1.6, 2.4], gap="medium", vertical_alignment="center")

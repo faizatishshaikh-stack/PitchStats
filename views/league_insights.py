@@ -145,8 +145,6 @@ def render(status: DataSourceStatus) -> None:
             title="League Insights",
             subtitle="Detailed league table, attacking/defensive balance, home vs. away splits, and team consistency.",
             section_group="Competitions  /  League Context",
-            status_label=status.summary_label,
-            status_active=status.has_any_source,
         )
         render_empty_state(
             title="No league standings snapshot available",
@@ -183,8 +181,6 @@ def render(status: DataSourceStatus) -> None:
             "standings, attacking & defensive efficiency, home/away splits, form consistency, and key findings."
         ),
         section_group=f"Competitions  /  {league_name} {season_label}",
-        status_label=f"{len(enriched)} Clubs Loaded",
-        status_active=True,
     )
 
     # Compact League Statistics Strip (4 core metrics)

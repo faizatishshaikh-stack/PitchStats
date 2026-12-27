@@ -44,10 +44,12 @@ html, body, [class*="css"] {{
     color: var(--color-text);
 }}
 
-/* Clean top bar */
+/* Clean slim top chrome (keeps sidebar toggle accessible) */
 header[data-testid="stHeader"] {{
     background-color: var(--color-white);
     border-bottom: 1px solid var(--color-border);
+    height: 2.25rem !important;
+    min-height: 2.25rem !important;
 }}
 
 /* Hide deploy button & footer noise; keep sidebar collapse toggle accessible */
@@ -57,18 +59,180 @@ footer,
     visibility: hidden;
 }}
 
-/* Main content container rhythm */
-.block-container {{
-    padding-top: 2rem !important;
-    padding-bottom: 2.8rem !important;
-    padding-left: 2.6rem !important;
-    padding-right: 2.6rem !important;
-    max-width: 1340px;
+/* Main content container rhythm — tight, natural spacing below top bar, centered when wide */
+section.main,
+section[data-testid="stMain"] {{
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+}}
+
+.block-container,
+div[data-testid="stMainBlockContainer"] {{
+    padding-top: 2.65rem !important;
+    padding-bottom: 2.2rem !important;
+    padding-left: 2.3rem !important;
+    padding-right: 2.3rem !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: 100% !important;
+    max-width: 1400px !important;
+}}
+
+/* Collapse style-only markdown wrapper so it adds no phantom flex gap above the brand header */
+.stApp div[data-testid="stElementContainer"]:has([data-testid="stMarkdownContainer"] > style:only-child),
+.stApp div[data-testid="stElementContainer"]:has([data-testid="stMarkdownContainer"] > p > style:only-child) {{
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 0 !important;
 }}
 
 /* Predictable vertical spacing between stacked blocks in main canvas */
-.stApp .block-container > div[data-testid="stVerticalBlock"] {{
-    gap: 0.85rem;
+.stApp .block-container > div[data-testid="stVerticalBlock"],
+.stApp div[data-testid="stMainBlockContainer"] > div[data-testid="stVerticalBlock"] {{
+    gap: 0.68rem;
+}}
+
+/* ============================================================
+   GLOBAL BRAND HEADER (slim ~70px desktop bar across all pages)
+   ============================================================ */
+.stApp .pm-brand-header {{
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+    min-height: 68px;
+    padding: 0.65rem 0.15rem 0.72rem 0.15rem;
+    margin: 0;
+    background-color: var(--color-white);
+    border-bottom: 1px solid var(--color-border);
+}}
+
+.stApp .pm-brand-header-logo {{
+    display: block;
+    height: 46px;
+    width: auto;
+    max-width: 132px;
+    object-fit: contain;
+    flex-shrink: 0;
+}}
+
+.stApp .pm-brand-header-divider {{
+    width: 1px;
+    height: 30px;
+    background-color: var(--color-border-strong);
+    flex-shrink: 0;
+}}
+
+.stApp .pm-brand-header-copy {{
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.85rem;
+    min-width: 0;
+}}
+
+.stApp .pm-brand-header-name {{
+    font-size: 1.38rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+    line-height: 1.15;
+    white-space: nowrap;
+}}
+
+.stApp .pm-brand-header-tagline {{
+    font-size: 0.88rem;
+    font-weight: 500;
+    font-style: italic;
+    color: var(--color-primary);
+    line-height: 1.25;
+}}
+
+/* Compact sidebar top label (replaces duplicated full branding) */
+.pm-sidebar-heading {{
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-primary);
+    padding: 0.35rem var(--sidebar-inset-x) 0.7rem calc(var(--sidebar-inset-x) + 3px);
+    margin: 0 0 0.35rem 0;
+    border-bottom: 1px solid var(--color-border);
+    line-height: 1.2;
+}}
+
+/* ============================================================
+   TOP NAVIGATION BAR (shared across all 9 PitchStats pages)
+   ============================================================ */
+.stApp .pm-topbar {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.56rem 1.05rem;
+    margin: 0;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}}
+
+.stApp .pm-topbar-crumb {{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.81rem;
+    line-height: 1.2;
+}}
+
+.stApp .pm-topbar-group {{
+    font-weight: 600;
+    color: var(--color-subtle);
+}}
+
+.stApp .pm-topbar-sep {{
+    color: var(--color-border-strong);
+    font-weight: 400;
+}}
+
+.stApp .pm-topbar-current {{
+    font-weight: 700;
+    color: var(--color-text);
+}}
+
+.stApp .pm-topbar-meta {{
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.76rem;
+    line-height: 1.2;
+}}
+
+.stApp .pm-topbar-item {{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}}
+
+.stApp .pm-topbar-key {{
+    color: var(--color-subtle);
+    font-weight: 500;
+}}
+
+.stApp .pm-topbar-val {{
+    color: var(--color-text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}}
+
+.stApp .pm-topbar-divider {{
+    width: 1px;
+    height: 13px;
+    background-color: var(--color-border);
+    display: inline-block;
 }}
 
 /* Native bordered Streamlit containers (chart & panel frames) */
@@ -81,25 +245,56 @@ footer,
 
 /* ============================================================
    SIDEBAR — uniform spacing, fixed icon axis, crisp alignment
+   Only reserve width when expanded; collapse cleanly to 0px.
    ============================================================ */
 section[data-testid="stSidebar"] {{
     background-color: var(--color-white);
+    transition: min-width 180ms ease, max-width 180ms ease, width 180ms ease;
+}}
+
+section[data-testid="stSidebar"][aria-expanded="true"] {{
     border-right: 1px solid var(--color-border);
-    min-width: 274px;
-    max-width: 292px;
+    min-width: 274px !important;
+    max-width: 292px !important;
+}}
+
+section[data-testid="stSidebar"][aria-expanded="false"] {{
+    min-width: 0 !important;
+    max-width: 0 !important;
+    width: 0 !important;
+    border-right: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
 }}
 
 section[data-testid="stSidebar"] > div:first-child {{
-    padding: 1.25rem 0.95rem 1.25rem 0.95rem !important;
+    padding: 0.85rem 0.95rem 1.2rem 0.95rem !important;
 }}
 
-/* Eliminate negative-margin hacks: control sidebar item rhythm via flex gap */
-section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] {{
-    gap: 0.24rem !important;
+/* Control sidebar item rhythm reliably across Streamlit versions via flex gap */
+section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
+    gap: 0.42rem !important;
 }}
 
 section[data-testid="stSidebar"] [data-testid="stElementContainer"] {{
     margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    position: relative !important;
+}}
+
+/* Neutralize Streamlit's default markdown bottom margin inside sidebar headings/brand */
+section[data-testid="stSidebar"] div[data-testid="stMarkdown"],
+section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {{
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    display: block !important;
 }}
 
 /* Sidebar brand block */
@@ -107,9 +302,31 @@ section[data-testid="stSidebar"] [data-testid="stElementContainer"] {{
     display: flex;
     align-items: center;
     gap: 0.78rem;
-    padding: 0.25rem var(--sidebar-inset-x) 1.05rem var(--sidebar-inset-x);
-    margin-bottom: 0.45rem;
+    padding: 0.35rem var(--sidebar-inset-x) 1.15rem var(--sidebar-inset-x);
+    margin: 0 0 1.05rem 0;
     border-bottom: 1px solid var(--color-border);
+}}
+
+.fppa-brand--stacked {{
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.55rem;
+    padding: 0.35rem 0.5rem 1.1rem 0.5rem;
+}}
+
+.fppa-brand-logo-img {{
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 158px;
+    max-height: 64px;
+    object-fit: contain;
+}}
+
+.fppa-brand-text--center {{
+    align-items: center;
+    text-align: center;
 }}
 
 .fppa-brand-mark {{
@@ -139,7 +356,7 @@ section[data-testid="stSidebar"] [data-testid="stElementContainer"] {{
 }}
 
 .fppa-brand-subtitle {{
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 500;
     color: var(--color-muted);
     line-height: 1.28;
@@ -148,35 +365,40 @@ section[data-testid="stSidebar"] [data-testid="stElementContainer"] {{
 
 /* Sidebar group labels aligned to exact same left axis as nav button border+padding */
 .fppa-nav-group {{
+    display: block !important;
+    position: relative;
+    z-index: 1;
     font-size: 0.65rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.09em;
     color: var(--color-subtle);
-    padding: 0.85rem var(--sidebar-inset-x) 0.3rem calc(var(--sidebar-inset-x) + 3px);
-    margin-top: 0.55rem;
+    padding: 0.9rem var(--sidebar-inset-x) 0.48rem calc(var(--sidebar-inset-x) + 3px);
+    margin: 0.95rem 0 0.35rem 0;
     border-top: 1px solid var(--color-border);
-    line-height: 1.2;
+    line-height: 1.35;
+    clear: both;
 }}
 
 .fppa-nav-group--first {{
     border-top: none;
-    margin-top: 0.1rem;
-    padding-top: 0.4rem;
+    margin: 0.4rem 0 0.35rem 0;
+    padding: 0.35rem var(--sidebar-inset-x) 0.48rem calc(var(--sidebar-inset-x) + 3px);
 }}
 
-/* Sidebar navigation buttons — fixed height, fixed icon slot, equal gap */
+/* Sidebar navigation buttons — consistent height, fixed icon slot, equal gap */
 section[data-testid="stSidebar"] .stButton {{
     margin: 0 !important;
     padding: 0 !important;
     width: 100%;
+    position: relative;
 }}
 
 section[data-testid="stSidebar"] .stButton > button {{
     width: 100% !important;
     min-height: 40px !important;
-    height: 40px !important;
-    padding: 0 var(--sidebar-inset-x) !important;
+    height: auto !important;
+    padding: 0.55rem var(--sidebar-inset-x) !important;
     margin: 0 !important;
     display: flex !important;
     align-items: center !important;
@@ -185,7 +407,7 @@ section[data-testid="stSidebar"] .stButton > button {{
     text-align: left !important;
     border-radius: var(--radius) !important;
     box-shadow: none !important;
-    line-height: 1 !important;
+    line-height: 1.2 !important;
     transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }}
 
@@ -277,78 +499,6 @@ section[data-testid="stSidebar"] .stButton > button:focus {{
     outline-offset: 0px !important;
 }}
 
-/* Sidebar status panel */
-.fppa-sidebar-status {{
-    margin-top: 1.35rem;
-    padding: 0.9rem 0.95rem 0.72rem 0.95rem;
-    background-color: var(--color-light);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-}}
-
-.fppa-sidebar-status-title {{
-    font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
-    color: var(--color-primary);
-    padding-bottom: 0.48rem;
-    margin-bottom: 0.25rem;
-    border-bottom: 1px solid var(--color-border);
-}}
-
-.fppa-status-row {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.78rem;
-    padding: 0.36rem 0;
-    color: var(--color-text);
-    border-bottom: 1px solid var(--color-border);
-}}
-
-.fppa-status-row:last-child {{
-    border-bottom: none;
-    padding-bottom: 0.1rem;
-}}
-
-.fppa-status-key {{
-    display: inline-flex;
-    align-items: center;
-    gap: 0.46rem;
-    color: var(--color-muted);
-}}
-
-.fppa-status-dot {{
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--color-border-strong);
-    flex-shrink: 0;
-}}
-
-.fppa-status-dot--active {{
-    background-color: var(--color-primary);
-}}
-
-.fppa-status-val {{
-    font-weight: 600;
-    color: var(--color-muted);
-    font-variant-numeric: tabular-nums;
-}}
-
-.fppa-status-val--active {{
-    color: var(--color-primary);
-}}
-
-.fppa-sidebar-foot {{
-    margin-top: 0.68rem;
-    font-size: 0.7rem;
-    color: var(--color-subtle);
-    padding: 0 0.2rem;
-    text-align: left;
-}}
-
 /* ============================================================
    MAIN CONTENT BUTTONS
    ============================================================ */
@@ -379,8 +529,8 @@ section[data-testid="stSidebar"] .stButton > button:focus {{
     border: 1px solid var(--color-border);
     border-left: 4px solid var(--color-primary);
     border-radius: var(--radius);
-    padding: 1.3rem 1.5rem 1.3rem 1.55rem;
-    margin: 0 0 0.9rem 0;
+    padding: 0.98rem 1.35rem 0.98rem 1.4rem;
+    margin: 0 0 0.45rem 0;
 }}
 
 .stApp .fppa-breadcrumb {{
@@ -1175,6 +1325,192 @@ section[data-testid="stSidebar"] .stButton > button:focus {{
 
 .fppa-spacer-md {{
     height: 1.35rem;
+}}
+
+/* Reusable compact notice banner (coverage / integrity notes) */
+.stApp .pm-notice-banner {{
+    background-color: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-secondary);
+    border-radius: var(--radius);
+    padding: 0.68rem 1rem;
+    font-size: 0.8rem;
+    line-height: 1.48;
+    color: var(--color-muted);
+    margin: 0.1rem 0 0.25rem 0;
+}}
+
+.stApp .pm-notice-banner strong {{
+    color: var(--color-text);
+}}
+
+/* ============================================================
+   RESPONSIVE BREAKPOINTS (tablet & mobile)
+   ============================================================ */
+@media (max-width: 1024px) {{
+    .block-container,
+    div[data-testid="stMainBlockContainer"] {{
+        padding-left: 1.45rem !important;
+        padding-right: 1.45rem !important;
+    }}
+
+    .stApp .pm-brand-header {{
+        min-height: 62px;
+        gap: 0.8rem;
+    }}
+
+    .stApp .pm-brand-header-logo {{
+        height: 40px;
+    }}
+
+    .stApp .pm-brand-header-name {{
+        font-size: 1.24rem;
+    }}
+
+    .stApp .pm-brand-header-tagline {{
+        font-size: 0.82rem;
+    }}
+
+    section[data-testid="stSidebar"][aria-expanded="true"] {{
+        min-width: 248px !important;
+        max-width: 268px !important;
+    }}
+
+    .stApp [data-testid="stMarkdownContainer"] .fppa-page-header h1.fppa-page-title,
+    .stApp .fppa-page-header h1.fppa-page-title {{
+        font-size: 1.52rem !important;
+    }}
+
+    .stApp .fppa-kpi-value {{
+        font-size: 1.58rem;
+    }}
+}}
+
+@media (max-width: 768px) {{
+    .block-container,
+    div[data-testid="stMainBlockContainer"] {{
+        padding-top: 2.55rem !important;
+        padding-left: 0.95rem !important;
+        padding-right: 0.95rem !important;
+        padding-bottom: 1.8rem !important;
+    }}
+
+    .stApp .pm-brand-header {{
+        min-height: auto;
+        gap: 0.7rem;
+        padding: 0.55rem 0.1rem 0.62rem 0.1rem;
+    }}
+
+    .stApp .pm-brand-header-logo {{
+        height: 36px;
+        max-width: 100px;
+    }}
+
+    .stApp .pm-brand-header-divider {{
+        height: 24px;
+    }}
+
+    .stApp .pm-brand-header-copy {{
+        flex-direction: column;
+        gap: 0.12rem;
+    }}
+
+    .stApp .pm-brand-header-name {{
+        font-size: 1.15rem;
+    }}
+
+    .stApp .pm-brand-header-tagline {{
+        font-size: 0.76rem;
+    }}
+
+    section[data-testid="stSidebar"][aria-expanded="true"] {{
+        min-width: 236px !important;
+        max-width: 82vw !important;
+    }}
+
+    .stApp .pm-topbar {{
+        padding: 0.5rem 0.8rem;
+        gap: 0.45rem;
+    }}
+
+    .stApp .pm-topbar-crumb,
+    .stApp .pm-topbar-meta {{
+        width: 100%;
+        justify-content: flex-start;
+    }}
+
+    .stApp .fppa-page-header {{
+        padding: 0.85rem 1rem;
+    }}
+
+    .stApp [data-testid="stMarkdownContainer"] .fppa-page-header h1.fppa-page-title,
+    .stApp .fppa-page-header h1.fppa-page-title {{
+        font-size: 1.38rem !important;
+    }}
+
+    .stApp .fppa-kpi-card {{
+        min-height: auto;
+        padding: 0.9rem 1rem;
+    }}
+
+    .stApp .fppa-kpi-value {{
+        font-size: 1.46rem;
+    }}
+
+    .stApp .fppa-profile-card {{
+        padding: 1rem 1.05rem;
+        gap: 0.9rem;
+    }}
+
+    .stApp .fppa-profile-stats {{
+        width: 100%;
+        gap: 1rem;
+        justify-content: flex-start;
+        padding-top: 0.55rem;
+        border-top: 1px solid var(--color-border);
+    }}
+
+    .stApp .fppa-profile-stat {{
+        align-items: flex-start;
+    }}
+
+    .stApp .fppa-chart-frame-head {{
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        padding: 0.5rem 0.7rem;
+    }}
+
+    .stApp .fppa-table th,
+    .stApp .fppa-table td {{
+        padding: 0.52rem 0.65rem;
+    }}
+
+    .stApp .fppa-player-cell {{
+        min-width: 150px;
+    }}
+
+    .stApp .fppa-section-heading {{
+        margin-top: 1.45rem;
+    }}
+}}
+
+@media (max-width: 480px) {{
+    .block-container,
+    div[data-testid="stMainBlockContainer"] {{
+        padding-left: 0.65rem !important;
+        padding-right: 0.65rem !important;
+    }}
+
+    section[data-testid="stSidebar"][aria-expanded="true"] {{
+        min-width: 220px !important;
+        max-width: 88vw !important;
+    }}
+
+    .stApp .fppa-footer {{
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }}
 }}
 </style>
 """

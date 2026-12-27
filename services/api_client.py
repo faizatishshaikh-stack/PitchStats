@@ -87,7 +87,7 @@ class FootballAPIClient:
     def _build_headers(self) -> dict[str, str]:
         headers = {
             "Accept": "application/json",
-            "User-Agent": "FPPA-Analytics/0.2",
+            "User-Agent": "PitchStats/0.3",
         }
         if self.settings.api_key:
             provider = self.settings.provider.lower()

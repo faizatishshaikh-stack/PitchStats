@@ -12,16 +12,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 RAW_DATA_DIR = DATA_DIR / "raw"
 PROCESSED_DATA_DIR = DATA_DIR / "processed"
+BRAND_ASSETS_DIR = BASE_DIR / "assets" / "brand"
+BRAND_LOGO_FULL_PATH = BRAND_ASSETS_DIR / "pitchstats_logo_original.jpg"
+BRAND_SYMBOL_PATH = BRAND_ASSETS_DIR / "pitchstats_symbol.png"
+BRAND_FAVICON_PATH = BRAND_ASSETS_DIR / "pitchstats_favicon.png"
 
 SUPPORTED_FILE_EXTENSIONS = (".csv", ".xlsx", ".xls")
 
 # Load local .env file if present; never overrides already-set environment variables.
 load_dotenv(BASE_DIR / ".env", override=False)
 
-APP_NAME = "Football Player Performance & Team Analytics"
-APP_SHORT_NAME = "FPPA Analytics"
-APP_TAGLINE = "Structured Football Statistics & Performance Research Platform"
-APP_VERSION = "0.2.0-api-foundation"
+APP_NAME = "PitchStats"
+APP_SHORT_NAME = "PitchStats"
+APP_SUBTITLE = "Football Performance & Team Analytics"
+APP_TAGLINE = "See the game beyond the score."
+APP_VERSION = "0.3.0"
 
 # API-Football v3 defaults
 API_FOOTBALL_DIRECT_BASE_URL = "https://v3.football.api-sports.io"

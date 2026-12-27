@@ -96,7 +96,7 @@ def download_team_logos(team_ids: Iterable[int], force: bool = False) -> MediaBa
     """Download and cache missing club emblems locally."""
     TEAM_MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     session = requests.Session()
-    session.headers.update({"User-Agent": "FPPA-Analytics-Media/0.2"})
+    session.headers.update({"User-Agent": "PitchStats-Media/0.3"})
 
     downloaded = 0
     cached = 0
@@ -124,7 +124,7 @@ def download_player_photos(player_ids: Iterable[int], force: bool = False) -> Me
     """Download and cache missing player portraits locally."""
     PLAYER_MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     session = requests.Session()
-    session.headers.update({"User-Agent": "FPPA-Analytics-Media/0.2"})
+    session.headers.update({"User-Agent": "PitchStats-Media/0.3"})
 
     downloaded = 0
     cached = 0

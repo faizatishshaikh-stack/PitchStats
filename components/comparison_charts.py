@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from html import escape
 from typing import Any
 
 import pandas as pd
@@ -20,6 +21,7 @@ def build_goals_assists_comparison_bar(
     """Compare Goals, Assists, and G+A strictly where BOTH players have values."""
     name_a = str(player_a["player_name"])
     name_b = str(player_b["player_name"])
+    esc_a, esc_b = escape(name_a), escape(name_b)
     specs = [("Goals", "goals"), ("Assists", "assists"), ("G+A", "goal_contributions")]
 
     labels, vals_a, vals_b = [], [], []
@@ -43,7 +45,7 @@ def build_goals_assists_comparison_bar(
             text=[str(v) for v in vals_a],
             textposition="outside",
             textfont={"size": 11, "color": PALETTE["dark_text"]},
-            hovertemplate=f"<b>{name_a}</b><br>%{{x}}: %{{y}}<extra></extra>",
+            hovertemplate=f"<b>{esc_a}</b><br>%{{x}}: %{{y}}<extra></extra>",
         )
     )
     fig.add_trace(
@@ -55,7 +57,7 @@ def build_goals_assists_comparison_bar(
             text=[str(v) for v in vals_b],
             textposition="outside",
             textfont={"size": 11, "color": PALETTE["muted_text"]},
-            hovertemplate=f"<b>{name_b}</b><br>%{{x}}: %{{y}}<extra></extra>",
+            hovertemplate=f"<b>{esc_b}</b><br>%{{x}}: %{{y}}<extra></extra>",
         )
     )
 
@@ -156,6 +158,7 @@ def build_player_radar_chart(
         format_metric_value(radar_rows[0]["raw_b"], radar_rows[0]["fmt"])
     ]
 
+    esc_a, esc_b = escape(name_a), escape(name_b)
     fig = go.Figure()
     fig.add_trace(
         go.Scatterpolar(
@@ -166,7 +169,7 @@ def build_player_radar_chart(
             line={"color": PALETTE["primary_green"], "width": 2.2},
             name=name_a,
             customdata=raw_a_txt,
-            hovertemplate=f"<b>{name_a}</b><br>%{{theta}}: %{{customdata}} (index %{{r:.0f}}/100)<extra></extra>",
+            hovertemplate=f"<b>{esc_a}</b><br>%{{theta}}: %{{customdata}} (index %{{r:.0f}}/100)<extra></extra>",
         )
     )
     fig.add_trace(
@@ -178,7 +181,7 @@ def build_player_radar_chart(
             line={"color": PALETTE["dark_text"], "width": 1.8, "dash": "dash"},
             name=name_b,
             customdata=raw_b_txt,
-            hovertemplate=f"<b>{name_b}</b><br>%{{theta}}: %{{customdata}} (index %{{r:.0f}}/100)<extra></extra>",
+            hovertemplate=f"<b>{esc_b}</b><br>%{{theta}}: %{{customdata}} (index %{{r:.0f}}/100)<extra></extra>",
         )
     )
 
@@ -226,6 +229,7 @@ def build_diverging_share_chart(
         txt_a.append(format_metric_value(m["val_a"], m["fmt"]))
         txt_b.append(format_metric_value(m["val_b"], m["fmt"]))
 
+    esc_a, esc_b = escape(name_a), escape(name_b)
     fig = go.Figure()
     fig.add_trace(
         go.Bar(
@@ -239,7 +243,7 @@ def build_diverging_share_chart(
             insidetextanchor="middle",
             textfont={"size": 10.5, "color": PALETTE["white"]},
             customdata=txt_a,
-            hovertemplate=f"<b>{name_a}</b><br>%{{y}}: %{{customdata}} (%{{x:.1f}}% share)<extra></extra>",
+            hovertemplate=f"<b>{esc_a}</b><br>%{{y}}: %{{customdata}} (%{{x:.1f}}% share)<extra></extra>",
         )
     )
     fig.add_trace(
@@ -254,7 +258,7 @@ def build_diverging_share_chart(
             insidetextanchor="middle",
             textfont={"size": 10.5, "color": PALETTE["dark_text"]},
             customdata=txt_b,
-            hovertemplate=f"<b>{name_b}</b><br>%{{y}}: %{{customdata}} (%{{x:.1f}}% share)<extra></extra>",
+            hovertemplate=f"<b>{esc_b}</b><br>%{{y}}: %{{customdata}} (%{{x:.1f}}% share)<extra></extra>",
         )
     )
 
@@ -264,12 +268,16 @@ def build_diverging_share_chart(
         barmode="stack",
         bargap=0.3,
         height=chart_h,
-        margin={"l": 145, "r": 18, "t": 38, "b": 38},
+        margin={"l": 16, "r": 18, "t": 38, "b": 38},
         xaxis={
             "title": "Head-to-Head Share (%) — Raw values shown inside bars",
             "range": [0, 100],
             "tickvals": [0, 25, 50, 75, 100],
         },
-        yaxis={"gridcolor": "rgba(0,0,0,0)", "tickfont": {"size": 10.5, "color": PALETTE["dark_text"]}},
+        yaxis={
+            "automargin": True,
+            "gridcolor": "rgba(0,0,0,0)",
+            "tickfont": {"size": 10.5, "color": PALETTE["dark_text"]},
+        },
     )
     return fig

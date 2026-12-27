@@ -7,18 +7,21 @@ from typing import Sequence
 
 import streamlit as st
 
-from config.settings import APP_NAME, APP_VERSION
+from config.settings import APP_NAME, APP_SUBTITLE, APP_TAGLINE
 
 
 def render_page_header(
     title: str,
     subtitle: str,
     section_group: str,
-    status_label: str = "Awaiting Data",
+    status_label: str | None = None,
     status_active: bool = False,
 ) -> None:
     """Render a consistent editorial page header with subtle light-green accent surface."""
-    badge_class = "fppa-badge" if status_active else "fppa-badge fppa-badge--neutral"
+    badge_html = ""
+    if status_label:
+        badge_class = "fppa-badge" if status_active else "fppa-badge fppa-badge--neutral"
+        badge_html = f'<span class="{badge_class}">{escape(status_label)}</span>'
     html = (
         '<div class="fppa-page-header">'
         '<div class="fppa-page-header-row">'
@@ -27,7 +30,7 @@ def render_page_header(
         f'<h1 class="fppa-page-title">{escape(title)}</h1>'
         f'<p class="fppa-page-subtitle">{escape(subtitle)}</p>'
         '</div>'
-        f'<span class="{badge_class}">{escape(status_label)}</span>'
+        f"{badge_html}"
         "</div>"
         "</div>"
     )
@@ -105,12 +108,22 @@ def render_vertical_spacer(size: str = "sm") -> None:
     st.markdown(f'<div class="{cls}"></div>', unsafe_allow_html=True)
 
 
+def render_notice_banner(label: str, body: str) -> None:
+    """Render a compact reusable notice banner for data-scope or integrity notes."""
+    html = (
+        '<div class="pm-notice-banner">'
+        f'<strong>{escape(label)}:</strong> {escape(body)}'
+        "</div>"
+    )
+    st.markdown(html, unsafe_allow_html=True)
+
+
 def render_footer() -> None:
     """Render a minimal institutional footer at the bottom of each page."""
     html = (
         '<div class="fppa-footer">'
-        f"<span>{escape(APP_NAME)}</span>"
-        f"<span>Foundation v{escape(APP_VERSION)} &middot; No sample statistics displayed</span>"
+        f'<span><strong>{escape(APP_NAME)}</strong> &middot; {escape(APP_SUBTITLE)}</span>'
+        f"<span>{escape(APP_TAGLINE)}</span>"
         "</div>"
     )
     st.markdown(html, unsafe_allow_html=True)

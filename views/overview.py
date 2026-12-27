@@ -232,14 +232,12 @@ def render(status: DataSourceStatus) -> None:
     render_page_header(
         title="Overview Dashboard",
         subtitle=(
-            f"{league_name} {season_label} performance summary calculated from local "
-            "processed snapshots without making live API requests."
+            f"{league_name} {season_label} season overview across league standings, "
+            "team performance, scoring trends, and leading contributors."
             if has_snapshot
-            else "Central workspace awaiting processed football datasets for season analytics."
+            else "Central workspace awaiting football datasets for season analytics."
         ),
         section_group=f"Core  /  {league_name} {season_label}" if has_snapshot else "Core  /  Landing Page",
-        status_label="Snapshot Loaded" if has_snapshot else status.summary_label,
-        status_active=has_snapshot or status.has_any_source,
     )
 
     if not has_snapshot:

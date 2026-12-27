@@ -124,8 +124,6 @@ def render(status: DataSourceStatus) -> None:
             title="Match Analysis",
             subtitle="Explore completed Premier League fixtures, score breakdowns, and season-wide match trends.",
             section_group="Competitions  /  Fixtures",
-            status_label=status.summary_label,
-            status_active=status.has_any_source,
         )
         render_empty_state(
             title="No completed match snapshot available",
@@ -147,8 +145,6 @@ def render(status: DataSourceStatus) -> None:
             "filter fixtures, inspect scoreline details against club venue averages, and review season-wide patterns."
         ),
         section_group=f"Competitions  /  {league_name} {season_label}",
-        status_label=f"{len(matches)} Matches Loaded",
-        status_active=True,
     )
 
     # 1. Match Explorer

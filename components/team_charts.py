@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from html import escape
 from typing import Any
 
 import pandas as pd
@@ -31,6 +32,7 @@ def build_team_vs_league_chart(
         y_title = "Total Goals"
         fmt = ".1f"
 
+    esc_team = escape(team_name)
     fig = go.Figure()
     fig.add_trace(
         go.Bar(
@@ -41,7 +43,7 @@ def build_team_vs_league_chart(
             text=[f"{v:{fmt}}" for v in club_vals],
             textposition="outside",
             textfont={"size": 11, "color": PALETTE["dark_text"]},
-            hovertemplate=f"<b>{team_name}</b><br>%{{x}}: %{{y:{fmt}}}<extra></extra>",
+            hovertemplate=f"<b>{esc_team}</b><br>%{{x}}: %{{y:{fmt}}}<extra></extra>",
         )
     )
     fig.add_trace(
@@ -199,6 +201,7 @@ def build_team_points_progression_chart(
             )
         )
 
+    esc_team = escape(team_name)
     custom = history_df[["opponent", "venue", "score_label", "result", "points", "date_label", "matchday"]].values
     fig.add_trace(
         go.Scatter(
@@ -210,7 +213,7 @@ def build_team_points_progression_chart(
             marker={"size": 5.5, "color": PALETTE["primary_green"]},
             customdata=custom,
             hovertemplate=(
-                f"<b>{team_name}</b> · Match %{{x}} (MD %{{customdata[6]}})<br>"
+                f"<b>{esc_team}</b> · Match %{{x}} (MD %{{customdata[6]}})<br>"
                 "vs %{customdata[0]} (%{customdata[1]}) — %{customdata[2]} (%{customdata[3]})<br>"
                 "Match Pts: +%{customdata[4]} &nbsp;|&nbsp; Total: <b>%{y} pts</b>"
                 "<extra></extra>"
