@@ -177,9 +177,9 @@ def build_position_distribution_bar(players_df: pd.DataFrame) -> go.Figure:
     fig.update_layout(
         height=290,
         bargap=0.35,
-        margin={"l": 95, "r": 30, "t": 18, "b": 42},
+        margin={"l": 12, "r": 24, "t": 18, "b": 42},
         xaxis={"title": "Players in Snapshot", "range": [0, max_x]},
-        yaxis={"gridcolor": "rgba(0,0,0,0)"},
+        yaxis={"automargin": True, "gridcolor": "rgba(0,0,0,0)"},
     )
     return fig
 
@@ -225,8 +225,8 @@ def build_selected_player_actions_bar(player_row: dict[str, Any]) -> go.Figure |
     fig.update_layout(
         height=320,
         bargap=0.32,
-        margin={"l": 115, "r": 32, "t": 18, "b": 42},
+        margin={"l": 12, "r": 24, "t": 18, "b": 42},
         xaxis={"title": "Recorded Count", "range": [0, max_x]},
-        yaxis={"gridcolor": "rgba(0,0,0,0)"},
+        yaxis={"automargin": True, "gridcolor": "rgba(0,0,0,0)"},
     )
     return fig

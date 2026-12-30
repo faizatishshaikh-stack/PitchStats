@@ -65,6 +65,30 @@ section[data-testid="stMain"] {{
     flex: 1 1 auto !important;
     min-width: 0 !important;
     width: 100% !important;
+    overflow-x: clip !important;
+}}
+
+/* Ensure Plotly visualizations always fit available viewport width */
+.stApp [data-testid="stPlotlyChart"],
+.stApp .js-plotly-plot,
+.stApp .plotly {{
+    width: 100% !important;
+    max-width: 100% !important;
+}}
+
+/* Mobile-only section selector (hidden on desktop & tablet landscape >768px) */
+.st-key-pm_mobile_nav_box {{
+    display: none !important;
+}}
+
+.stApp .pm-mobile-nav-label {{
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.085em;
+    color: var(--color-primary);
+    margin: 0 0 0.28rem 0;
+    line-height: 1.2;
 }}
 
 .block-container,
@@ -252,20 +276,22 @@ section[data-testid="stSidebar"] {{
     transition: min-width 180ms ease, max-width 180ms ease, width 180ms ease;
 }}
 
-section[data-testid="stSidebar"][aria-expanded="true"] {{
-    border-right: 1px solid var(--color-border);
-    min-width: 274px !important;
-    max-width: 292px !important;
-}}
+@media (min-width: 769px) {{
+    section[data-testid="stSidebar"][aria-expanded="true"] {{
+        border-right: 1px solid var(--color-border);
+        min-width: 274px !important;
+        max-width: 292px !important;
+    }}
 
-section[data-testid="stSidebar"][aria-expanded="false"] {{
-    min-width: 0 !important;
-    max-width: 0 !important;
-    width: 0 !important;
-    border-right: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    overflow: hidden !important;
+    section[data-testid="stSidebar"][aria-expanded="false"] {{
+        min-width: 0 !important;
+        max-width: 0 !important;
+        width: 0 !important;
+        border-right: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+    }}
 }}
 
 section[data-testid="stSidebar"] > div:first-child {{
@@ -1000,7 +1026,9 @@ section[data-testid="stSidebar"] .stButton > button:focus {{
    ============================================================ */
 .stApp .fppa-table-wrap {{
     width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background-color: var(--color-white);
@@ -1354,8 +1382,19 @@ section[data-testid="stSidebar"] .stButton > button:focus {{
         padding-right: 1.45rem !important;
     }}
 
+    /* Wrap multi-column rows cleanly on tablet (e.g. 4 KPIs -> neat 2x2 grid) */
+    .stApp div[data-testid="stMainBlockContainer"] div[data-testid="stHorizontalBlock"] {{
+        flex-wrap: wrap !important;
+        gap: 0.75rem !important;
+    }}
+
+    .stApp div[data-testid="stMainBlockContainer"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
+        min-width: min(100%, 220px) !important;
+        flex: 1 1 calc(50% - 0.75rem) !important;
+    }}
+
     .stApp .pm-brand-header {{
-        min-height: 62px;
+        min-height: 60px;
         gap: 0.8rem;
     }}
 
@@ -1371,11 +1410,6 @@ section[data-testid="stSidebar"] .stButton > button:focus {{
         font-size: 0.82rem;
     }}
 
-    section[data-testid="stSidebar"][aria-expanded="true"] {{
-        min-width: 248px !important;
-        max-width: 268px !important;
-    }}
-
     .stApp [data-testid="stMarkdownContainer"] .fppa-page-header h1.fppa-page-title,
     .stApp .fppa-page-header h1.fppa-page-title {{
         font-size: 1.52rem !important;
@@ -1386,85 +1420,174 @@ section[data-testid="stSidebar"] .stButton > button:focus {{
     }}
 }}
 
+@media (min-width: 769px) and (max-width: 1024px) {{
+    section[data-testid="stSidebar"][aria-expanded="true"] {{
+        min-width: 244px !important;
+        max-width: 262px !important;
+    }}
+}}
+
 @media (max-width: 768px) {{
+    /* Comfortable mobile header chrome & larger hamburger tap target */
+    header[data-testid="stHeader"] {{
+        height: 2.75rem !important;
+        min-height: 2.75rem !important;
+    }}
+
+    header[data-testid="stHeader"] button,
+    [data-testid="stExpandSidebarButton"],
+    [data-testid="stSidebarCollapseButton"] {{
+        min-width: 40px !important;
+        min-height: 40px !important;
+    }}
+
+    /* Native slide-over drawer stays readable & tappable on mobile */
+    section[data-testid="stSidebar"][aria-expanded="true"] {{
+        border-right: 1px solid var(--color-border) !important;
+        max-width: 84vw !important;
+        z-index: 999999 !important;
+    }}
+
+    section[data-testid="stSidebar"] .stButton > button {{
+        min-height: 44px !important;
+        padding: 0.62rem var(--sidebar-inset-x) !important;
+    }}
+
     .block-container,
     div[data-testid="stMainBlockContainer"] {{
-        padding-top: 2.55rem !important;
-        padding-left: 0.95rem !important;
-        padding-right: 0.95rem !important;
+        padding-top: 3.05rem !important;
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
         padding-bottom: 1.8rem !important;
     }}
 
+    .stApp .block-container > div[data-testid="stVerticalBlock"],
+    .stApp div[data-testid="stMainBlockContainer"] > div[data-testid="stVerticalBlock"] {{
+        gap: 0.56rem;
+    }}
+
+    /* Compact mobile brand header (~56px tall) */
     .stApp .pm-brand-header {{
-        min-height: auto;
-        gap: 0.7rem;
-        padding: 0.55rem 0.1rem 0.62rem 0.1rem;
+        min-height: 0;
+        gap: 0.65rem;
+        padding: 0.42rem 0.08rem 0.48rem 0.08rem;
     }}
 
     .stApp .pm-brand-header-logo {{
-        height: 36px;
-        max-width: 100px;
+        height: 34px;
+        max-width: 90px;
     }}
 
     .stApp .pm-brand-header-divider {{
-        height: 24px;
+        height: 22px;
     }}
 
     .stApp .pm-brand-header-copy {{
         flex-direction: column;
-        gap: 0.12rem;
+        gap: 0.06rem;
     }}
 
     .stApp .pm-brand-header-name {{
-        font-size: 1.15rem;
+        font-size: 1.1rem;
+        line-height: 1.12;
     }}
 
     .stApp .pm-brand-header-tagline {{
-        font-size: 0.76rem;
+        font-size: 0.72rem;
+        line-height: 1.18;
     }}
 
-    section[data-testid="stSidebar"][aria-expanded="true"] {{
-        min-width: 236px !important;
-        max-width: 82vw !important;
+    /* Show reliable mobile-only navigation selector directly below brand header */
+    .st-key-pm_mobile_nav_box {{
+        display: block !important;
+        background-color: var(--color-light);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        padding: 0.5rem 0.65rem 0.55rem 0.65rem !important;
+        margin: 0 !important;
+        width: 100% !important;
+    }}
+
+    .st-key-pm_mobile_nav_box div[data-testid="stVerticalBlock"] {{
+        gap: 0.25rem !important;
+    }}
+
+    .st-key-pm_mobile_nav_box [data-baseweb="select"] > div {{
+        min-height: 44px !important;
+        border-color: var(--color-border-strong) !important;
+        background-color: var(--color-white) !important;
+        font-size: 0.9rem !important;
+        font-weight: 600 !important;
+    }}
+
+    /* Stack multi-column grids vertically (KPIs, filters, charts, Player Comparison) */
+    .stApp div[data-testid="stMainBlockContainer"] div[data-testid="stHorizontalBlock"] {{
+        flex-direction: column !important;
+        gap: 0.65rem !important;
+    }}
+
+    .stApp div[data-testid="stMainBlockContainer"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }}
+
+    /* Touch-friendly full-width inputs & buttons */
+    .stApp .block-container .stSelectbox [data-baseweb="select"] > div,
+    .stApp .block-container .stMultiSelect [data-baseweb="select"] > div,
+    .stApp .block-container .stTextInput input,
+    .stApp .block-container .stButton > button {{
+        min-height: 42px !important;
     }}
 
     .stApp .pm-topbar {{
-        padding: 0.5rem 0.8rem;
-        gap: 0.45rem;
+        padding: 0.46rem 0.75rem;
+        gap: 0.35rem;
     }}
 
     .stApp .pm-topbar-crumb,
     .stApp .pm-topbar-meta {{
         width: 100%;
         justify-content: flex-start;
+        font-size: 0.76rem;
     }}
 
     .stApp .fppa-page-header {{
-        padding: 0.85rem 1rem;
+        padding: 0.78rem 0.95rem;
+        margin-bottom: 0.25rem;
     }}
 
     .stApp [data-testid="stMarkdownContainer"] .fppa-page-header h1.fppa-page-title,
     .stApp .fppa-page-header h1.fppa-page-title {{
-        font-size: 1.38rem !important;
+        font-size: 1.32rem !important;
+    }}
+
+    .stApp [data-testid="stMarkdownContainer"] .fppa-page-header p.fppa-page-subtitle,
+    .stApp .fppa-page-header p.fppa-page-subtitle {{
+        font-size: 0.83rem !important;
+        margin-top: 0.35rem !important;
     }}
 
     .stApp .fppa-kpi-card {{
         min-height: auto;
-        padding: 0.9rem 1rem;
+        padding: 0.85rem 0.95rem;
     }}
 
     .stApp .fppa-kpi-value {{
-        font-size: 1.46rem;
+        font-size: 1.44rem;
     }}
 
     .stApp .fppa-profile-card {{
-        padding: 1rem 1.05rem;
-        gap: 0.9rem;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.95rem 1rem;
+        gap: 0.75rem;
     }}
 
     .stApp .fppa-profile-stats {{
         width: 100%;
-        gap: 1rem;
+        gap: 0.85rem 1.25rem;
         justify-content: flex-start;
         padding-top: 0.55rem;
         border-top: 1px solid var(--color-border);
@@ -1476,21 +1599,22 @@ section[data-testid="stSidebar"] .stButton > button:focus {{
 
     .stApp .fppa-chart-frame-head {{
         flex-wrap: wrap;
-        gap: 0.3rem;
-        padding: 0.5rem 0.7rem;
+        gap: 0.25rem;
+        padding: 0.48rem 0.68rem;
     }}
 
     .stApp .fppa-table th,
     .stApp .fppa-table td {{
-        padding: 0.52rem 0.65rem;
+        padding: 0.5rem 0.62rem;
     }}
 
     .stApp .fppa-player-cell {{
-        min-width: 150px;
+        min-width: 145px;
     }}
 
     .stApp .fppa-section-heading {{
-        margin-top: 1.45rem;
+        margin-top: 1.35rem;
+        margin-bottom: 0.75rem;
     }}
 }}
 
@@ -1501,9 +1625,17 @@ section[data-testid="stSidebar"] .stButton > button:focus {{
         padding-right: 0.65rem !important;
     }}
 
-    section[data-testid="stSidebar"][aria-expanded="true"] {{
-        min-width: 220px !important;
-        max-width: 88vw !important;
+    .stApp .pm-brand-header-logo {{
+        height: 30px;
+        max-width: 82px;
+    }}
+
+    .stApp .pm-brand-header-name {{
+        font-size: 1.04rem;
+    }}
+
+    .stApp .pm-brand-header-tagline {{
+        font-size: 0.7rem;
     }}
 
     .stApp .fppa-footer {{

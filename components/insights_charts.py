@@ -173,9 +173,9 @@ def build_correlation_heatmap(corr_df: pd.DataFrame) -> go.Figure:
     apply_brand_layout(fig)
     fig.update_layout(
         height=400,
-        margin={"l": 105, "r": 24, "t": 18, "b": 88},
-        xaxis={"tickangle": -35, "gridcolor": "rgba(0,0,0,0)"},
-        yaxis={"autorange": "reversed", "gridcolor": "rgba(0,0,0,0)"},
+        margin={"l": 12, "r": 16, "t": 18, "b": 24},
+        xaxis={"tickangle": -35, "automargin": True, "gridcolor": "rgba(0,0,0,0)"},
+        yaxis={"autorange": "reversed", "automargin": True, "gridcolor": "rgba(0,0,0,0)"},
     )
     return fig
 

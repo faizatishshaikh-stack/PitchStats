@@ -8,6 +8,7 @@ import streamlit as st
 
 from components.brand_header import render_brand_header
 from components.layout import render_footer, render_notice_banner
+from components.mobile_nav import render_mobile_nav
 from components.sidebar import render_sidebar
 from components.styles import inject_global_styles
 from components.topbar import render_topbar
@@ -58,6 +59,7 @@ def main() -> None:
     active_page = render_sidebar(status)
 
     render_brand_header()
+    render_mobile_nav(active_page)
     render_topbar(active_page, status)
     if bundle_status.status == "failed":
         render_notice_banner(

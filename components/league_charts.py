@@ -264,7 +264,7 @@ def build_home_away_diff_bar(enriched_df: pd.DataFrame) -> go.Figure:
     apply_brand_layout(fig)
     fig.update_layout(
         height=460,
-        margin={"l": 120, "r": 32, "t": 18, "b": 44},
+        margin={"l": 12, "r": 20, "t": 18, "b": 44},
         xaxis={
             "title": "Home Points − Away Points",
             "range": [-max_abs, max_abs],
@@ -272,7 +272,11 @@ def build_home_away_diff_bar(enriched_df: pd.DataFrame) -> go.Figure:
             "zerolinecolor": PALETTE["dark_text"],
             "zerolinewidth": 1.1,
         },
-        yaxis={"gridcolor": "rgba(0,0,0,0)", "tickfont": {"size": 10.5, "color": PALETTE["dark_text"]}},
+        yaxis={
+            "automargin": True,
+            "gridcolor": "rgba(0,0,0,0)",
+            "tickfont": {"size": 10.5, "color": PALETTE["dark_text"]},
+        },
     )
     return fig
 
@@ -327,9 +331,13 @@ def build_half_season_dumbbell(consistency_df: pd.DataFrame) -> go.Figure:
     apply_brand_layout(fig)
     fig.update_layout(
         height=490,
-        margin={"l": 122, "r": 24, "t": 34, "b": 44},
+        margin={"l": 12, "r": 18, "t": 34, "b": 44},
         xaxis={"title": "Points Earned", "rangemode": "tozero"},
-        yaxis={"gridcolor": PALETTE["border"], "tickfont": {"size": 10.5, "color": PALETTE["dark_text"]}},
+        yaxis={
+            "automargin": True,
+            "gridcolor": PALETTE["border"],
+            "tickfont": {"size": 10.5, "color": PALETTE["dark_text"]},
+        },
     )
     return fig
 
