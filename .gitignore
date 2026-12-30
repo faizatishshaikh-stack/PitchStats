@@ -15,13 +15,15 @@ env/
 .env.local
 .streamlit/secrets.toml
 
-# Local datasets & cached media assets (keep directory placeholders only)
+# Local datasets, deployment bundles & cached media assets (keep directory placeholders only)
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
 data/media/*
 !data/media/.gitkeep
+data/bundles/*
+!data/bundles/.gitkeep
 
 # OS and IDE files
 .DS_Store

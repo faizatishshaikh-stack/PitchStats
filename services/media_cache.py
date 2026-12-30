@@ -211,3 +211,45 @@ def get_player_photo_data_uri(player_id: int | None, player_name: str | None = N
     if path is not None:
         return _encode_file_data_uri(str(path), path.stat().st_mtime_ns)
     return get_player_fallback_data_uri(player_name)
+
+
+def get_team_logo_src_and_fallback(
+    team_id: int | None,
+    team_name: str | None = None,
+) -> tuple[str, str | None]:
+    """Return ``(primary_src, onerror_fallback_src)`` for a club emblem.
+
+    Prefers locally cached PNGs (instant/offline). When absent, falls back to the
+    public API-Football CDN URL (zero API quota) with an inline SVG monogram backup.
+    """
+    path = get_team_logo_path(team_id)
+    if path is not None:
+        return _encode_file_data_uri(str(path), path.stat().st_mtime_ns), None
+    svg_fallback = get_team_fallback_data_uri(team_name)
+    if team_id is not None:
+        try:
+            return get_team_logo_url(int(team_id)), svg_fallback
+        except (TypeError, ValueError):
+            pass
+    return svg_fallback, None
+
+
+def get_player_photo_src_and_fallback(
+    player_id: int | None,
+    player_name: str | None = None,
+) -> tuple[str, str | None]:
+    """Return ``(primary_src, onerror_fallback_src)`` for a player portrait.
+
+    Prefers locally cached PNGs (instant/offline). When absent, falls back to the
+    public API-Football CDN URL (zero API quota) with an inline SVG avatar backup.
+    """
+    path = get_player_photo_path(player_id)
+    if path is not None:
+        return _encode_file_data_uri(str(path), path.stat().st_mtime_ns), None
+    svg_fallback = get_player_fallback_data_uri(player_name)
+    if player_id is not None:
+        try:
+            return get_player_photo_url(int(player_id)), svg_fallback
+        except (TypeError, ValueError):
+            pass
+    return svg_fallback, None

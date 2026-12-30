@@ -76,9 +76,12 @@ Data Analytics Project/
 │   ├── api_football_mapper.py          # Pure API-Football v3 JSON -> DataFrame mappers
 │   ├── api_football.py                 # Premier League endpoint fetchers (quota-guarded)
 │   ├── ingestion.py                    # Fetch -> clean -> validate -> save orchestrator
-│   ├── media_cache.py                  # Local CDN caching for club emblems & player photos
+│   ├── data_bundle.py                  # Private ZIP bundle builder & cloud cold-start loader
+│   ├── media_cache.py                  # Local PNG cache + CDN/SVG fallback for crests & photos
 │   ├── cache_manager.py                # Cache TTL inspection & clear controls
 │   └── data_service.py                 # Unified API & local dataset readiness facade
+├── scripts/
+│   └── build_data_bundle.py            # CLI helper to package the deployment ZIP bundle
 ├── data_processing/
 │   ├── schemas.py                      # Canonical dataset contracts & empty DataFrame factories
 │   ├── loaders.py                      # CSV/Excel discovery & cached loading helpers
@@ -98,7 +101,8 @@ Data Analytics Project/
 └── data/
     ├── raw/                            # Future historical CSV / Excel files (gitignored)
     ├── processed/                      # Cleaned API-Football snapshots + metadata (gitignored)
-    └── media/                          # Cached club emblem & player portrait PNGs (gitignored)
+    ├── media/                          # Cached club emblem & player portrait PNGs (gitignored)
+    └── bundles/                        # Local deployment ZIP bundles (gitignored)
 ```
 
 ---
@@ -197,6 +201,41 @@ streamlit run app.py
 ```
 
 Open `http://localhost:8501` in your browser. All nine pages load from local snapshots with zero live API requests. If you launch the app **before** generating datasets, every analytics page gracefully displays structured empty states rather than errors or invented data.
+
+---
+
+## Deploying to Streamlit Community Cloud (Private Data Bundle)
+
+To keep processed CSV datasets and cached images out of the public Git repository while avoiding cold-start API quota usage, PitchStats supports downloading a private ZIP bundle once per server process:
+
+1. **Build the bundle locally** (writes a gitignored ZIP under `data/bundles/`, sanitizes `metadata.json`, and prints its SHA-256 checksum):
+
+   ```bash
+   python scripts/build_data_bundle.py
+   ```
+
+2. **Upload the ZIP to private storage** (for example, a Release asset on a separate **private** GitHub repository, or a private S3 / R2 / Supabase bucket).
+
+3. **Deploy on Streamlit Community Cloud** pointing to branch `master`, main file `app.py`, and **Python 3.12 or 3.13** (Advanced Settings).
+
+4. **Configure App Settings → Secrets** (never commit real values):
+
+   ```toml
+   DATA_BUNDLE_URL = "https://api.github.com/repos/<OWNER>/<PRIVATE_DATA_REPO>/releases/assets/<ASSET_ID>"
+   DATA_BUNDLE_SHA256 = "<SHA256_FROM_BUILD_SCRIPT>"
+   DATA_BUNDLE_AUTH_TOKEN = "<READ_ONLY_TOKEN>"
+   DATA_BUNDLE_AUTH_HEADER = "Authorization"
+   DATA_BUNDLE_TOKEN_SCHEME = "Bearer"
+   DATA_BUNDLE_ACCEPT_HEADER = "application/octet-stream"
+   DATA_BUNDLE_TIMEOUT_SECONDS = 45
+
+   FOOTBALL_API_PROVIDER = "api-football"
+   FOOTBALL_API_KEY = ""
+   FOOTBALL_DEFAULT_LEAGUE_ID = 39
+   FOOTBALL_DEFAULT_SEASON = 2024
+   ```
+
+   > When local PNGs are absent, club emblems and player portraits automatically fall back to API-Football's public CDN (`media.api-sports.io`, zero API quota) with inline SVG monogram `onerror` backups.
 
 ---
 

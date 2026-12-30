@@ -7,12 +7,13 @@ from collections.abc import Callable
 import streamlit as st
 
 from components.brand_header import render_brand_header
-from components.layout import render_footer
+from components.layout import render_footer, render_notice_banner
 from components.sidebar import render_sidebar
 from components.styles import inject_global_styles
 from components.topbar import render_topbar
 from config.navigation import DEFAULT_PAGE_KEY
 from config.settings import APP_NAME, APP_SUBTITLE, BRAND_FAVICON_PATH
+from services.data_bundle import ensure_data_bundle_ready
 from services.data_service import DataSourceStatus, get_data_source_status
 from views import (
     about,
@@ -52,11 +53,18 @@ def main() -> None:
     )
 
     inject_global_styles()
+    bundle_status = ensure_data_bundle_ready()
     status = get_data_source_status()
     active_page = render_sidebar(status)
 
     render_brand_header()
     render_topbar(active_page, status)
+    if bundle_status.status == "failed":
+        render_notice_banner(
+            "Dataset Notice",
+            bundle_status.message
+            or "The configured private data bundle could not be loaded.",
+        )
     renderer = PAGE_ROUTES.get(active_page, PAGE_ROUTES[DEFAULT_PAGE_KEY])
     renderer(status)
     render_footer()

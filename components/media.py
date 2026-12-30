@@ -11,7 +11,10 @@ from typing import Sequence
 
 import streamlit as st
 
-from services.media_cache import get_player_photo_data_uri, get_team_logo_data_uri
+from services.media_cache import (
+    get_player_photo_src_and_fallback,
+    get_team_logo_src_and_fallback,
+)
 
 
 def team_logo_img_html(
@@ -19,13 +22,18 @@ def team_logo_img_html(
     team_name: str | None = None,
     size: int = 20,
 ) -> str:
-    """Return an inline HTML ``<img>`` tag for a cached club emblem (or SVG fallback)."""
-    src = get_team_logo_data_uri(team_id, team_name)
+    """Return an inline HTML ``<img>`` tag for a cached club emblem (CDN + SVG fallback)."""
+    src, fallback = get_team_logo_src_and_fallback(team_id, team_name)
     alt = escape(str(team_name or "Club emblem"))
     px = int(size)
+    onerror = (
+        f' onerror="this.onerror=null;this.src=\'{fallback}\';"'
+        if fallback
+        else ""
+    )
     return (
         f'<img class="fppa-team-logo" src="{src}" alt="{alt}" '
-        f'width="{px}" height="{px}" style="width:{px}px;height:{px}px;" />'
+        f'width="{px}" height="{px}" style="width:{px}px;height:{px}px;"{onerror} />'
     )
 
 
@@ -34,13 +42,18 @@ def player_photo_img_html(
     player_name: str | None = None,
     size: int = 34,
 ) -> str:
-    """Return an inline HTML circular ``<img>`` tag for a player portrait (or SVG fallback)."""
-    src = get_player_photo_data_uri(player_id, player_name)
+    """Return an inline HTML circular ``<img>`` tag for a player portrait (CDN + SVG fallback)."""
+    src, fallback = get_player_photo_src_and_fallback(player_id, player_name)
     alt = escape(str(player_name or "Player photo"))
     px = int(size)
+    onerror = (
+        f' onerror="this.onerror=null;this.src=\'{fallback}\';"'
+        if fallback
+        else ""
+    )
     return (
         f'<img class="fppa-player-photo" src="{src}" alt="{alt}" '
-        f'width="{px}" height="{px}" style="width:{px}px;height:{px}px;" />'
+        f'width="{px}" height="{px}" style="width:{px}px;height:{px}px;"{onerror} />'
     )
 
 
